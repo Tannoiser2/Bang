@@ -41,6 +41,7 @@ const SUONI = {
   morte: () => { [392, 370, 349, 262].forEach((f, i) => nota(f, i * 0.24, 0.5, 'triangle', 0.15)); nota(98, 0, 1.4, 'sine', 0.2); },
   esplode: () => { soffio(0, 1.6, 0.8, 'lowpass', 1500, 60); nota(80, 0, 1, 'triangle', 0.5, 28); },
   evento: () => { [0, 0.55].forEach((d) => { nota(440, d, 1.3, 'sine', 0.16); nota(1108, d, 0.9, 'sine', 0.07); nota(1760, d, 0.5, 'sine', 0.04); }); },
+  treno: () => { [[466, 0, 0.35], [466, 0.45, 0.9]].forEach(([f, d, l]) => { nota(f, d, l, 'triangle', 0.1); nota(f * 1.26, d, l, 'triangle', 0.08); nota(f * 1.5, d, l, 'triangle', 0.06); }); for (let i = 0; i < 7; i++) soffio(0.3 + i * 0.17 - i * i * 0.004, 0.11, 0.22, 'bandpass', 500); },
   fine: () => { [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) => nota(f, i * 0.16, 0.42, 'triangle', 0.15)); },
 };
 export function suona(n) { if (muto) return; try { sbloccaAudio(); if (ctx) SUONI[n]?.(); } catch (e) { /* ok */ } }

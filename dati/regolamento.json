@@ -993,7 +993,34 @@
 "l": "Madam Yto (4): Ogni volta che viene giocata una Birra, pesca 1 carta dal mazzo. Anche quando la gioca lei."
 },
 {
-"p": "La variante con i pistoleri ombra (gli eliminati che tornano nel loro turno) non c'è ancora."
+"h": "Pistoleri ombra (variante)"
+},
+{
+"p": "Si attiva a parte nella sala, anche senza Gold Rush. Chi è eliminato scarta tutto e mostra il ruolo come sempre, ma tiene le pepite. In ogni suo turno torna in gioco come pistolero ombra."
+},
+{
+"l": "Non ha punti vita: non può perderne né guadagnarne."
+},
+{
+"l": "Pesca 2 carte e gioca normalmente, con la sua abilità e le sue pepite."
+},
+{
+"l": "A fine turno scarta tutto quello che ha, in mano e in gioco, ed esce di nuovo."
+},
+{
+"l": "Fuori dal suo turno non conta: niente distanze, niente Emporio, e la Dinamite lo salta."
+},
+{
+"l": "Il Rinnegato ombra all'inizio di ogni suo turno guarda i ruoli scoperti degli altri: se quelli della Legge sono più dei Fuorilegge sta con la Legge, altrimenti (anche in parità) sta con i Fuorilegge. Vince con la parte in cui si trova."
+},
+{
+"c": [
+"r_ombra_v",
+"r_ombra_f"
+]
+},
+{
+"p": "In 3 giocatori la variante non si usa."
 }
 ]
 },
@@ -1103,6 +1130,579 @@
 },
 {
 "l": "Evelyn Shebang (4): Può rinunciare a pescare carte nella fase 1: per ognuna spara un BANG! a un bersaglio diverso a portata. Decide prima di pescare."
+}
+]
+},
+{
+"t": "Armed & Dangerous",
+"b": [
+{
+"p": "Aggiunge 28 carte, 8 personaggi e le cariche: si spendono per usare le carte arancioni, per potenziare alcune carte marroni e per certi personaggi."
+},
+{
+"c": [
+"c148",
+"c163",
+"c137",
+"p_ringo"
+]
+},
+{
+"h": "Le carte arancioni"
+},
+{
+"p": "Si mettono in gioco come quelle blu, con 3 cariche sopra. Il numero di cubetti disegnati sulla carta dice quante cariche costa usarla. Si possono usare più volte, anche nello stesso turno. Quando finiscono le cariche, la carta si scarta subito."
+},
+{
+"p": "Panico!, Cat Balou e carte simili le toccano come le altre: le cariche che avevano sopra vanno perse."
+},
+{
+"h": "Ricaricare"
+},
+{
+"l": "Ogni volta che giochi una carta blu puoi aggiungere 1 carica."
+},
+{
+"l": "Alla fine del turno puoi aggiungere 1 carica per ogni carta in eccesso che scarti."
+},
+{
+"l": "Le cariche si mettono su una tua carta arancione o sul tuo personaggio, mai più di 4 per ognuno."
+},
+{
+"l": "Ce ne sono 32 in tutto: se nella riserva ne restano meno di 3 non si possono giocare carte arancioni."
+},
+{
+"h": "Potenziare le carte marroni"
+},
+{
+"p": "Alcune carte marroni hanno un riquadro con dei cubetti: pagando quelle cariche si aggiunge l'effetto scritto dentro. Le cariche si prendono dal personaggio o dalle carte arancioni, come si vuole. Si decide prima di vedere come va. L'app usa prima quelle del personaggio."
+},
+{
+"h": "Carte arancioni"
+},
+{
+"l": "Frusta (1): Paga 3 cariche: scarta una carta in gioco davanti a un giocatore qualsiasi."
+},
+{
+"l": "Grimaldello (1): Paga 3 cariche: peschi una carta dalla mano di un giocatore qualsiasi."
+},
+{
+"l": "Fusto di birra (1): Paga 3 cariche: recuperi 1 punto vita."
+},
+{
+"l": "Asso nella manica (1): Paga 2 cariche: peschi 1 carta."
+},
+{
+"l": "Bandoliera (1): Paga 1 carica: una volta nel tuo turno puoi giocare un BANG! in più."
+},
+{
+"l": "Campanile (1): Paga 1 carica: per la prossima carta che giochi vedi tutti a distanza 1."
+},
+{
+"l": "Rotolacampo (1): Paga 1 carica: un giocatore qualsiasi ripete un'estrazione appena fatta."
+},
+{
+"l": "Cassa (1): Paga 2 cariche: vale come un Mancato!."
+},
+{
+"l": "Bomba (1): Si gioca su un giocatore qualsiasi. All'inizio del suo turno «estrae!»: con Cuori o Quadri la passa a chi vuole, con Fiori o Picche toglie 2 cariche. Se finiscono, perde 2 punti vita."
+},
+{
+"l": "Doppietta (1): Arma di portata 1. Paga 1 carica quando giochi un BANG! di Quadri: non può essere annullato."
+},
+{
+"l": "Buntline Special (1): Arma di portata 2. Paga 1 carica quando giochi un BANG!: se è annullato, il bersaglio scarta una carta a sua scelta dalla mano."
+},
+{
+"l": "Thunderer (1): Arma di portata 3. Paga 1 carica quando giochi un BANG!: riprendi in mano quella carta."
+},
+{
+"l": "Big Fifty (1): Arma di portata 6. Paga 1 carica quando giochi un BANG!: contro quel colpo il bersaglio non può usare la sua abilità né le sue carte in gioco."
+},
+{
+"h": "Carte marroni"
+},
+{
+"l": "Squaw (1): Scarta una carta in gioco davanti a un giocatore qualsiasi. Se paghi 2 cariche la prendi in mano."
+},
+{
+"l": "Giù la testa! (1): Vale come un Mancato!. Se paghi 2 cariche la riprendi in mano."
+},
+{
+"l": "Freccia (1): Un giocatore scarta un BANG! dalla mano o perde 1 punto vita. Per ogni carica che paghi scegli un altro bersaglio."
+},
+{
+"l": "Colpo rapido (1): Un colpo a un giocatore a portata: non conta come il BANG! del turno. Per ogni carica che paghi spari a un altro giocatore."
+},
+{
+"l": "Flintlock (1): Un colpo a un giocatore a portata: non conta come il BANG! del turno. Se paghi 2 cariche e il colpo è annullato, la riprendi in mano."
+},
+{
+"l": "Carovana (1): Peschi 2 carte. Ne peschi 1 in più ogni 2 cariche che paghi."
+},
+{
+"l": "Un goccetto (1): Recuperi 1 punto vita, più 1 ogni 3 cariche che paghi."
+},
+{
+"l": "Ricarica (1): Aggiungi 3 cariche alle tue carte arancioni e al tuo personaggio, come vuoi."
+},
+{
+"l": "Ruggine (1): Tutti gli altri spostano sul tuo personaggio 1 carica da ogni loro carta arancione e dal loro personaggio."
+},
+{
+"h": "Per essere precisi"
+},
+{
+"l": "Gli effetti delle armi arancioni valgono solo quando giochi una carta BANG!."
+},
+{
+"l": "La Bomba si controlla dopo la Dinamite e prima della Prigione. Se le toglie l'ultima carica la Ruggine, esplode lo stesso. Se invece viene scartata, non esplode."
+},
+{
+"l": "Le cariche della Bomba non si possono spendere per altro."
+},
+{
+"l": "Colpo rapido e Freccia: i bersagli devono essere tutti diversi."
+},
+{
+"l": "Il Fusto di birra non è una Birra: non salva fuori turno."
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Frankie Canton (4): Una volta nel suo turno può prendere 1 carica da una carta qualsiasi e metterla qui."
+},
+{
+"l": "Al Preacher (4): Quando un altro giocatore gioca una carta blu o arancione, può pagare 2 cariche per pescare 1 carta. Le cariche possono venire dal personaggio o dalle carte."
+},
+{
+"l": "Mexicali Kid (4): Una volta nel suo turno può pagare 2 cariche per sparare un BANG! in più, senza carta. Non conta come il BANG! del turno."
+},
+{
+"l": "Bass Greeves (4): Una volta nel suo turno può scartare 1 carta dalla mano per aggiungere 2 cariche a una sua carta. Solo su una carta arancione."
+},
+{
+"l": "Julie Cutter (4): Quando un giocatore le fa perdere punti vita «estrae!»: con Cuori o Quadri lui è bersaglio di un BANG!. Vale anche per Duello e Indiani!."
+},
+{
+"l": "Bloody Mary (4): Ogni volta che un suo BANG! è annullato, pesca 1 carta."
+},
+{
+"l": "Red Ringo (5): Comincia con 4 cariche. Una volta nel suo turno può spostarne fino a 2 da qui alle sue carte."
+},
+{
+"l": "Ms. Abigail (4): Può ignorare le carte marroni di valore J, Q, K e A, se è l'unico bersaglio."
+}
+]
+},
+{
+"t": "La grande rapina al treno",
+"b": [
+{
+"p": "Un treno attraversa il tavolo: chi paga il biglietto si prende un Vagone. In più ci sono 16 carte e 8 personaggi."
+},
+{
+"c": [
+"o_ironhorse",
+"c181",
+"s_boomtown",
+"c169"
+]
+},
+{
+"h": "Il binario"
+},
+{
+"p": "Si mettono in fila tante stazioni quanti sono i giocatori. La Locomotiva parte sotto la prima, con 3 Vagoni attaccati dietro."
+},
+{
+"h": "Il treno avanza"
+},
+{
+"l": "All'inizio di ogni turno dello Sceriffo il treno va avanti di 1 stazione."
+},
+{
+"l": "Una volta nel tuo turno puoi farlo avanzare di 1 stazione gratis, ma solo se subito dopo prendi un Vagone."
+},
+{
+"l": "Avanza anche con Prossima fermata, A tutto vapore e Zippy Roy."
+},
+{
+"h": "Prendere un Vagone"
+},
+{
+"p": "Una volta nel tuo turno puoi prendere un Vagone che si trova davanti a una stazione, pagando quello che chiede la stazione. Puoi pagare con carte della mano o in gioco davanti a te. Gli altri Vagoni scorrono avanti e se ne aggancia uno nuovo in coda."
+},
+{
+"h": "Che cosa chiedono le stazioni"
+},
+{
+"l": "Boom Town: Scarta un BANG!."
+},
+{
+"l": "Catico: Scarta un Cat Balou o un Panico!."
+},
+{
+"l": "Creepy Creek: Scarta una carta di Picche."
+},
+{
+"l": "Deathwood: Scarta una carta blu."
+},
+{
+"l": "Dodgeville: Scarta un Mancato!."
+},
+{
+"l": "Fort Wroth: Scarta una carta di valore 10, J, Q, K o A."
+},
+{
+"l": "Miner's Oath: Scarta una carta di Quadri."
+},
+{
+"l": "San Tafe: Scarta una carta di Cuori."
+},
+{
+"l": "Crown's Hole: Scarta una Birra."
+},
+{
+"l": "Frisco: Scarta una carta di Fiori."
+},
+{
+"l": "Tombrock: Perdi 1 punto vita (mai l'ultimo)."
+},
+{
+"l": "Yooma: Scarta una carta di valore da 2 a 9."
+},
+{
+"l": "Virginia Town: Scarta 2 carte qualsiasi."
+},
+{
+"p": "Se la stazione chiede una carta precisa serve proprio quella: una Schivata non vale come Mancato!."
+},
+{
+"h": "I Vagoni"
+},
+{
+"p": "Contano come carte blu in gioco: si possono prendere e scartare. Non vanno mai in mano: chi ne ruba uno lo mette davanti a sé. Alcuni hanno un effetto continuo, altri si scartano per usarli."
+},
+{
+"l": "Vagone passeggeri: Scartalo nel tuo turno: peschi una carta, dalla mano o in gioco, a un altro giocatore."
+},
+{
+"l": "Vagone letto: Una volta per turno puoi scartare un'altra tua carta blu (anche un Vagone) come un BANG! in più."
+},
+{
+"l": "Vagone carbone: Scartalo nel tuo turno: peschi 1 carta e fai scartare un Vagone a un giocatore a tua scelta."
+},
+{
+"l": "Vagone postale: Scartalo nel tuo turno: peschi 3 carte e ne dai 1 a un giocatore a tua scelta."
+},
+{
+"l": "Vagone privato: Finché non hai carte in mano non puoi essere bersaglio di carte BANG!."
+},
+{
+"l": "Vagone prigione: Indiani! e Duello giocati dagli altri non hanno effetto su di te."
+},
+{
+"l": "Vagone del circo: Scartalo nel tuo turno: ogni altro giocatore scarta una sua carta in gioco."
+},
+{
+"l": "Vagone salotto: Scartalo nel tuo turno: peschi 2 Vagoni dal mazzo, uno lo metti davanti a te e l'altro davanti a un altro giocatore."
+},
+{
+"l": "Vagone espresso: Scartalo nel tuo turno: il turno finisce subito, scarti la mano e giochi un altro turno."
+},
+{
+"l": "Bagagliaio: Scartalo come un Mancato!, un Panico!, un Cat Balou o un BANG! in più."
+},
+{
+"l": "Vagone legname: Si gioca su chiunque. Chi ce l'ha vede tutti gli altri a distanza aumentata di 1."
+},
+{
+"l": "Vagone bestiame: Scartalo nel tuo turno: guardi le prime 3 carte degli scarti e ne prendi 1."
+},
+{
+"l": "Vagone fantasma: Si gioca su chiunque, tranne lo Sceriffo. Chi è eliminato resta in gioco, ma non può guadagnare né perdere punti vita."
+},
+{
+"l": "Vagone panoramico: Vedi gli altri a distanza -1 e gli altri ti vedono a distanza +1."
+},
+{
+"l": "Vagone di coda: Puoi scartare un'altra tua carta blu (anche un Vagone) come un Mancato!."
+},
+{
+"l": "Vagone ristorante: All'inizio del tuo turno «estrai!»: con Cuori recuperi 1 punto vita."
+},
+{
+"h": "Capolinea"
+},
+{
+"p": "Quando la Locomotiva supera l'ultima stazione, chi è di turno può ancora prendere un Vagone. Poi vale l'effetto della Locomotiva, a partire da chi è di turno. Infine si mescola tutto e parte un treno nuovo con l'altra Locomotiva."
+},
+{
+"l": "Ironhorse: ogni giocatore è bersaglio di un BANG!, che non è colpa di nessuno."
+},
+{
+"l": "Leland: vale come un Emporio."
+},
+{
+"h": "Le carte"
+},
+{
+"l": "Prossima fermata (2): Peschi 1 carta e il treno avanza di 1 stazione."
+},
+{
+"l": "Ricercatissimi (1): Peschi 1 carta. Poi tutti «estraggono!»: chi estrae Picche perde 1 punto vita."
+},
+{
+"l": "Scambio (1): Scambia una tua carta in gioco con una carta in gioco davanti a un altro giocatore."
+},
+{
+"l": "Sacco di soldi (1): Se la prima carta degli scarti ha il bordo marrone, copia il suo effetto."
+},
+{
+"l": "Rapina al treno (2): Vale come il BANG! del turno, a ogni distanza. Per ogni sua carta in gioco il bersaglio sceglie: la scarta o subisce un BANG!."
+},
+{
+"l": "Revolver a coltello (1): Vale come il BANG! del turno. Poi «estrai!»: con J, Q, K o A riprendi in mano questa carta."
+},
+{
+"l": "A tutto vapore (1): Il treno arriva subito al capolinea. L'effetto della Locomotiva raddoppia o non c'è: decidi tu."
+},
+{
+"l": "Serbatoio (1): Prendi gratis un Vagone del treno a tua scelta."
+},
+{
+"l": "Scansato! (1): Vale come un Mancato!. Prendi in mano la carta con cui ti hanno sparato."
+},
+{
+"l": "Cactus (1): Vale come un Mancato!. Poi «estrai!»: con Cuori o Quadri recuperi 1 punto vita."
+},
+{
+"l": "Mappa (1): Nel tuo turno, prima di pescare, guardi le prime 2 carte del mazzo: puoi scartarne 1."
+},
+{
+"l": "Cassaforte (1): Alla fine del tuo turno peschi 1 carta."
+},
+{
+"l": "Rimborso (1): Quando un altro giocatore pesca o scarta una delle tue altre carte, peschi 1 carta."
+},
+{
+"l": "Dragoon (1): Arma di portata 2. Puoi giocare un BANG! in più nel tuo turno."
+},
+{
+"h": "Per essere precisi"
+},
+{
+"l": "Vagone fantasma: chi è eliminato resta in gioco senza punti vita e senza mostrare il ruolo, e nessuno prende la ricompensa. Se lo perde, esce. Lo Sceriffo non può averlo: deve darlo a un altro."
+},
+{
+"l": "Vagone privato: non protegge da Gatling e Revolver a coltello, che non sono carte BANG!."
+},
+{
+"l": "Serbatoio: quel Vagone non conta per il limite di uno per turno."
+},
+{
+"l": "Rapina al treno: ogni BANG! si può annullare a parte."
+},
+{
+"l": "Scambio: nessuno può ritrovarsi con due carte uguali, e i Fantasmi non si scambiano."
+},
+{
+"l": "Rimborso non vale per la Rapina al treno."
+},
+{
+"l": "Mappa: si guarda dopo Dinamite e Prigione, prima di pescare."
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Shade O'Connor (4): Quando il treno avanza fuori dal suo turno, può scartare 1 carta dalla mano per pescarne 1."
+},
+{
+"l": "Benny Brawler (4): Nel suo turno può prendere quanti Vagoni vuole dal treno. Li paga tutti, uno per uno."
+},
+{
+"l": "Sgt. Blaze (5): Quando una sua carta o un suo effetto colpisce più giocatori, può risparmiarne 1. Con l'Emporio chi è risparmiato non pesca."
+},
+{
+"l": "Evan Babbit (4): Quando è bersaglio di un BANG!, può scartare una carta dello stesso seme per deviarlo su un altro giocatore a distanza 1. Mai su chi ha sparato."
+},
+{
+"l": "Zippy Roy (5): Una volta nel suo turno può far avanzare il treno di 1 stazione."
+},
+{
+"l": "Manuelita (4): Ogni volta che il treno arriva al capolinea, pesca 2 carte."
+},
+{
+"l": "Sancho (3): Una volta nel suo turno può prendere gratis un Vagone del treno a sua scelta. Vale come il Vagone del turno."
+},
+{
+"l": "Jimmy Texas (4): Alla fine del suo turno pesca 1 carta. Dopo aver scartato."
+}
+]
+},
+{
+"t": "Leggende",
+"b": [
+{
+"p": "I 16 personaggi del gioco base in versione doppia: compiendo Imprese si gira la carta e si passa al lato leggendario, molto più forte. Con questa espansione si usano solo loro."
+},
+{
+"c": [
+"p_willy",
+"l_willy",
+"i_banda",
+"i_oregon"
+]
+},
+{
+"h": "Preparazione"
+},
+{
+"p": "Ognuno ha 5 segnalini Fama del suo colore. Si scopre 1 Impresa. Tutti cominciano con 4 carte in mano, qualunque sia il personaggio, Sceriffo compreso."
+},
+{
+"h": "Compiere un'Impresa"
+},
+{
+"p": "Una volta nel tuo turno puoi compiere un'Impresa scoperta, facendo quello che chiede: metti sopra 2 dei tuoi segnalini (1 se ne hai uno solo). Ogni Impresa la puoi usare una volta sola."
+},
+{
+"p": "Per alcune Imprese puoi fare apposta quello che c'è scritto, anche se di solito non si può: scartare una carta, perdere un punto vita, rinunciare a pescare."
+},
+{
+"h": "Vantarsi"
+},
+{
+"p": "Se nel turno non hai compiuto Imprese, alla fine puoi vantarti: si scopre un'Impresa nuova, se sono più di 4 si toglie quella con più segnalini, poi metti 1 segnalino su un'Impresa che non ha ancora i tuoi. Non importa se non l'hai fatta davvero."
+},
+{
+"h": "Diventare una Leggenda"
+},
+{
+"p": "Appena resti senza segnalini giri il personaggio: da quel momento vale l'abilità leggendaria al posto di quella normale."
+},
+{
+"h": "Rivendicare"
+},
+{
+"p": "Una Leggenda non compie più Imprese e non si vanta. Una volta nel suo turno può però rivendicare un'Impresa: fa quello che chiede e un'altra Leggenda perde 1 punto vita, mai l'ultimo. Non c'è modo di evitarlo."
+},
+{
+"h": "Due regole che cambiano"
+},
+{
+"l": "Con 1 solo punto vita puoi tenere in mano 2 carte."
+},
+{
+"l": "In Prigione puoi scartare una carta di Cuori per uscire, invece di «estrarre!»."
+},
+{
+"h": "Le Imprese"
+},
+{
+"l": "La ballata di Scrugs: Perdi un Duello."
+},
+{
+"l": "La banda del vecchio West: Colpisci 2 o più giocatori nello stesso turno."
+},
+{
+"l": "Buona compagnia: Scarta una carta e giocane una con lo stesso nome."
+},
+{
+"l": "Per qualche carta in più: Scarta almeno 1 carta in eccesso alla fine del turno."
+},
+{
+"l": "Cinquanta pistole: Prendi o scarta un'arma."
+},
+{
+"l": "Collo di bottiglia: Scarta una Birra."
+},
+{
+"l": "La frontiera: Scarta tutta la tua mano (anche se è vuota)."
+},
+{
+"l": "Mille modi per morire: Mostra dalla mano un Mancato! e un'altra carta dello stesso seme."
+},
+{
+"l": "Una morte rapida: Colpisci con una carta BANG! un giocatore che ha tutti i suoi punti vita."
+},
+{
+"l": "Il treno per Yooma: Fai un «estrai!», o fallo fare a un altro giocatore."
+},
+{
+"l": "Ferito nell'orgoglio: Un altro giocatore annulla un tuo BANG!."
+},
+{
+"l": "L'urlo di Wilhelm: Gioca un BANG! a distanza 2 o più."
+},
+{
+"l": "La pista dell'Oregon: Quando peschi, rinuncia alla prima carta."
+},
+{
+"l": "Il senza nome: Perdi 1 punto vita (non l'ultimo)."
+},
+{
+"l": "L'ultimo eroe: Scarta una tua carta blu in gioco."
+},
+{
+"l": "Il gioco d'azzardo: Scarta un BANG!."
+},
+{
+"h": "Il lato leggendario"
+},
+{
+"l": "Bart Cassidy: Quando perde un punto vita, pesca 2 carte."
+},
+{
+"l": "Black Jack: Può scoprire carte finché la loro somma supera 21: le pesca tutte."
+},
+{
+"l": "Calamity Janet: Ogni sua carta vale come BANG! o come Mancato!."
+},
+{
+"l": "El Gringo: Se lo colpisce un giocatore, pesca 1 carta dalla sua mano e la carta che l'ha colpito."
+},
+{
+"l": "Jesse Jones: Guarda la mano di un giocatore e ne pesca 1 carta, poi ne pesca 1 dal mazzo."
+},
+{
+"l": "Jourdonnais: Se è bersaglio di una carta marrone può «estrarre!»: con J, Q, K, A la ignora."
+},
+{
+"l": "Kit Carlson: Pesca 3 carte. Può darne 1 a un altro giocatore."
+},
+{
+"l": "Lucky Duke: Quando «estrae!» scopre 2 carte e ne sceglie 1. Se è il suo turno, la prende in mano."
+},
+{
+"l": "Paul Regret: Tutti lo vedono a distanza +1. Per giocare un BANG! contro di lui serve scartare un'altra carta dalla mano."
+},
+{
+"l": "Pedro Ramirez: Pesca 2 carte, più la prima degli scarti."
+},
+{
+"l": "Rose Doolan: Vede tutti a distanza 1. Una volta per turno può scartare una sua carta blu, in mano o in gioco, come un Panico!."
+},
+{
+"l": "Sid Ketchum: Può scartare 2 carte per recuperare 1 punto vita. Una volta per turno, se recupera un punto vita, può sparare un BANG! gratis."
+},
+{
+"l": "Slab the Killer: I suoi BANG! non si possono annullare. Se rivendica un'Impresa può togliere anche l'ultimo punto vita."
+},
+{
+"l": "Suzy Lafayette: Quando ha meno di 2 carte in mano, pesca fino ad averne 2."
+},
+{
+"l": "Vulture Sam: Prende tutte le carte di chi è eliminato. Se è eliminato, resta in gioco con 4 punti vita ma torna sul lato normale."
+},
+{
+"l": "Willy the Kid: Può giocare quanti BANG! vuole. Invece di rivendicare un'Impresa può sparare un BANG! gratis."
+},
+{
+"p": "Per Black Jack le figure valgono 10 e l'Asso 11."
 }
 ]
 },

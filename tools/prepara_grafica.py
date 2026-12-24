@@ -6,12 +6,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import dati_carte as d
 MAT, MAPPA, OUT = sys.argv[1:4]
 SOLO = sys.argv[4:] 
-m = json.load(open(MAPPA))
+m = json.load(open(MAPPA)); ALTRI = json.load(open(os.path.join(os.path.dirname(MAPPA), 'altri.json')))
 FT = '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf'
 W, H = 707, 1100
 
 def carica(k):
-    p = m[k][0] if k != '16_birraJ' else [f for f in os.listdir(MAT) if f.endswith('7EF0B.webp')][0]
+    if k.startswith('ALTRI_'): p = ALTRI[int(k[6:])]
+    else: p = m[k][0] if k != '16_birraJ' else [f for f in os.listdir(MAT) if f.endswith('7EF0B.webp')][0]
     p = p if os.path.isabs(p) else os.path.join(MAT, p)
     a = Image.open(p).convert('RGBA'); b = Image.new('RGBA', a.size, (255, 255, 255, 255)); b.alpha_composite(a)
     return b.convert('RGB').resize((W, H), Image.LANCZOS)
@@ -83,7 +84,7 @@ def riga(testo, G, alt, sp):
         if ch == "'":
             q = np.zeros((alt, int(alt*.2)), 'uint8'); cv2.fillPoly(q, [np.array([[0, 0], [int(alt*.19), 0], [int(alt*.07), int(alt*.33)]])], 255)
             P.append((x, 0, q)); x += q.shape[1]+sp; continue
-        acc = ch == 'À'; g = G['A' if acc else ch]; mk = g[1]
+        acc = ch in 'ÀÙ'; g = G[{'À': 'A', 'Ù': 'U'}.get(ch, ch)]; mk = g[1]
         hh = max(1, int(alt*g[3])); w = max(1, int(mk.shape[1]*hh/mk.shape[0]))
         q = cv2.resize(mk, (w, hh), interpolation=cv2.INTER_AREA); y = int(alt + alt*g[2] - hh); P.append((x, y, q))
         if acc:
@@ -174,16 +175,21 @@ for i, c in enumerate(d.MAZZO):
     n = 'c%03d' % i
     if SOLO and c['t'] not in SOLO: continue
     nome, bordo, _, tit, testo, r = d.T[c['t']]
+    if c['e'] == 'vagoni': continue
     im = carica(c['im'])
+    if c['im'] == '73_1054': im = sbianca(im)
     if tit:
         fam = 'arma' if c['t'] in d.PORTATA else ''
-        im = riempi(im, TIT); titolo(im, tit, 'A', .165, .73, .108)
+        im = riempi(im, TIT if c['e'] not in ('armed', 'rapina') else (.105 if c['t'] in ('doppietta', 'asso') else .112, .072, .893 if c['t'] in ('doppietta', 'asso') else .885, .235)); titolo(im, tit, 'A', .165, .73, .108)
     if testo:
         im = riempi(im, r); im = lati(im, bordo, r) if r[0] < .2 else im; scrivi(im, testo, (max(r[0]+.012, .135), r[1], .865 if r[0] < .2 else r[2], r[3]), 42 if r[0] < .2 else 34, 19, 'c' if r[0] < .2 else 's')
+    for rq in {'freccia': [(.12, .655, .88, .68)], 'buntline': [(.215, .728, .84, .77)], 'grimaldello': [(.235, .748, .84, .80)], 'flintlock': [(.26, .778, .84, .81)]}.get(c['t'], []): im = riempi(im, rq)
+    for rq, tq, cm in d.RIQ.get(c['t'], []):
+        rq = (max(rq[0], .118), rq[1], min(rq[2], .88), rq[3]); sx, dx = {'bomba': (.088, .88), 'dragoon': (.118, .90), 'ruggine': (.10, .88), 'buntline': (.135, .845)}.get(c['t'], (rq[0], rq[2])); im = riempi(im, (sx, rq[1], dx, rq[3])); scrivi(im, tq, rq, cm, 22)
     salva(im, n)
 fam = {}
 for k, v in d.P.items(): fam.setdefault('p'+v[3], []).append(v[0])
-tuttiP = [v[0] for v in d.P.values() if v[3] != 'promo']
+tuttiP = [v[0] for v in d.P.values() if v[3] not in ('promo', 'armed', 'rapina')]
 PP = pulita(tuttiP) if not SOLO or any(k in SOLO for k in d.P) else None
 RP = (.055, .68, .945, .945)
 for k, v in d.P.items():
@@ -234,4 +240,74 @@ def ruolo(k):
     if k in ('fuorilegge', 'rinnegato'): im = campi((.09, .075, .91, .185)); titolo(im, v[1].upper(), 'B', .13, .74, .085)
     return im
 if not SOLO or 'ruoli' in SOLO:
-    for k in d.R: salva(ruolo(k), 'r_'+k)
+    for k in [k for k in d.R if not k.startswith('ombra')]: salva(ruolo(k), 'r_'+k)
+
+# ------------------------------------------------------------------ Vagoni, stazioni, locomotive, Leggende, Imprese, ruoli ombra
+FB = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'; RYE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/font/Rye-Regular.ttf')
+def cancella(im, r, scuro=None, largo=9):
+    """toglie le scritte dentro r ricostruendo il fondo"""
+    a = np.array(im); x0, y0, x1, y1 = r; z = a[y0:y1, x0:x1]
+    sf = cv2.medianBlur(z, 61).astype(int) if min(z.shape[:2]) > 70 else np.median(z.reshape(-1, 3), axis=0)
+    mk = (np.abs(z.astype(int)-sf).max(2) > (scuro or 26)).astype('uint8')*255; mk = cv2.dilate(mk, np.ones((largo, largo)))
+    M = np.zeros(a.shape[:2], 'uint8'); M[y0:y1, x0:x1] = mk
+    s = cv2.inpaint(a, M, 7, cv2.INPAINT_TELEA); q = s[y0:y1, x0:x1]; b = cv2.GaussianBlur(q, (0, 0), 6); q[mk > 0] = b[mk > 0]
+    return Image.fromarray(s)
+def blocco(im, testo, r, massimo, minimo, font, col, contorno=0, colc=None):
+    dr = ImageDraw.Draw(im); x0, y0, x1, y1 = r
+    for c in range(massimo, minimo-1, -1):
+        f = ImageFont.truetype(font, c); L = []; cur = ''
+        for p in testo.split():
+            t = (cur+' '+p).strip()
+            if dr.textlength(t, font=f) <= x1-x0: cur = t
+            else: L.append(cur); cur = p
+        L.append(cur); lh = c*1.14
+        if lh*len(L) <= y1-y0 and all(dr.textlength(q, font=f) <= x1-x0 for q in L): break
+    else: print('  testo stretto:', testo)
+    y = y0+(y1-y0-lh*len(L))/2
+    for q in L: dr.text((x0+(x1-x0-dr.textlength(q, font=f))/2, y), q, font=f, fill=col, stroke_width=contorno, stroke_fill=colc); y += lh
+def vagone(k, nome, testo):
+    im = carica(k); im = cancella(im, (4, 318, 703, 572)); im = cancella(im, (20, 930, 690, 1060), 22, 15)
+    blocco(im, testo, (45, 335, 662, 560), 42, 24, FB, (24, 18, 12)); blocco(im, nome, (40, 935, 667, 1055), 74, 34, RYE, (250, 220, 120), 6, (45, 22, 12)); return im
+def pieno(im, n): 
+    """carte senza bordo bianco: solo gli angoli tondi"""
+    M = Image.new('L', (W*2, H*2), 0); ImageDraw.Draw(M).rounded_rectangle((3, 3, W*2-4, H*2-4), 74, fill=255); im = im.convert('RGBA'); im.putalpha(M.resize((W, H), Image.LANCZOS))
+    im.resize((420, 653), Image.LANCZOS).save(os.path.join(OUT, n+'.webp'), 'WEBP', quality=84, method=6)
+def foglio(i, n):
+    a = Image.open(ALTRI[i]).convert('RGB'); return a.crop((n % 10*350, n//10*641, n % 10*350+350, n//10*641+641))
+if not SOLO or 'treno' in SOLO:
+    for i, c in enumerate(d.MAZZO):
+        if c['e'] == 'vagoni': pieno(vagone(c['im'], *[d.T[c['t']][j] for j in (0, 2)]), 'c%03d' % i)
+    for k, v in d.ST.items():
+        a = Image.open(m[v[0]][0]).convert('RGB'); a = a.resize((W, round(a.height*W/a.width)), Image.LANCZOS) if a.height*W/a.width >= H else a.resize((round(a.width*H/a.height), H), Image.LANCZOS)
+        x = (a.width-W)//2; pieno(a.crop((x, 0, x+W, H)), 's_'+k)
+    for k, v in d.LOCO.items():
+        im = carica(v[0]); a = np.array(im)
+        im = cancella(im, (30, 180, 560, 370) if k == 'ironhorse' else (60, 130, 625, 385), 30)
+        blocco(im, v[2], (45, 175, 520, 380) if k == 'ironhorse' else (120, 170, 600, 330), 46, 24, FB, (24, 18, 12)); pieno(im, 'o_'+k)
+if not SOLO or 'leggende' in SOLO:
+    for k, (n, t) in d.LEG.items():
+        a = foglio(38, n).resize((602, 1100), Image.LANCZOS); im = Image.new('RGB', (W, H), (96, 60, 24)); dr = ImageDraw.Draw(im)
+        for i in range(52): 
+            q = 1-abs(i-26)/26; dr.rectangle((i, i, W-1-i, H-1-i), outline=(int(120+110*q), int(80+90*q), int(30+35*q)))
+        M = Image.new('L', (602, 1100), 0); ImageDraw.Draw(M).rounded_rectangle((3, 14, 598, 1085), 40, fill=255); im.paste(a, (52, 0), M)
+        z = im.crop((95, 890, 612, 1062)); c = tuple(int(v) for v in np.percentile(np.array(z).reshape(-1, 3), 65, axis=0)); ImageDraw.Draw(im).rounded_rectangle((90, 886, 617, 1062), 26, fill=c)
+        blocco(im, t, (102, 890, 605, 1058), 40, 22, FB, (110, 20, 24)); pieno(im, 'l_'+k)
+    for k, (n, nome, t) in d.IMP.items():
+        a = np.array(foglio(40, n).rotate(90, expand=True)); g = a.astype(int)
+        filo = ((g.min(2) > 246) & (cv2.blur(a, (13, 13)).min(2) < 236)).astype('uint8')*255; a = cv2.inpaint(a, cv2.dilate(filo, np.ones((3, 3))), 3, cv2.INPAINT_TELEA)
+        a = Image.fromarray(a); im = Image.new('RGB', (W, H)); im.paste((223, 216, 212), (0, 0, W, H))
+        arte = a.crop((14, 17, 274, 305)).resize((562, 622), Image.LANCZOS); M = Image.new('L', arte.size, 0); ImageDraw.Draw(M).rectangle((26, 0, 535, 596), fill=255); im.paste(arte, (72, 40), M.filter(ImageFilter.GaussianBlur(12)))
+        dr = ImageDraw.Draw(im)
+        for i, c in ((0, (92, 78, 74)), (1, (92, 78, 74))): dr.rounded_rectangle((i, i, W-1-i, H-1-i), 38, outline=c, width=22)
+        dr.rounded_rectangle((30, 30, W-31, H-31), 18, outline=(120, 104, 98), width=4)
+        dr.rounded_rectangle((50, 665, W-51, 800), 14, fill=(252, 250, 246)); blocco(im, nome, (66, 668, W-67, 796), 62, 30, RYE, (20, 16, 14))
+        blocco(im, t, (62, 812, W-63, 1046), 46, 26, FB, (125, 22, 40)); pieno(im, 'i_'+k)
+if not SOLO or 'ombra' in SOLO:
+    for k in ('ombra_v', 'ombra_f'):
+        im = carica(d.R[k][0]); im = Image.fromarray(cv2.resize(np.array(im), (W, H)))
+        a = np.array(im); fondo = np.median(a[int(.875*H):int(.90*H), int(.2*W):int(.6*W)].reshape(-1, 3), axis=0); dr = ImageDraw.Draw(im); c = tuple(int(x) for x in fondo)
+        dr.rectangle((38, 80, 672, 168), fill=c); dr.rectangle((60, 895, 640, 1018 if k == 'ombra_v' else 1000), fill=c)
+        titolo(im, 'RINNEGATO OMBRA', 'B', .115, .80, .07); blocco(im, d.R[k][2], (70, 900, 640, 1000), 38, 24, FT, (18, 18, 18))
+        if k == 'ombra_v': dr.rectangle((255, 405, 452, 565), fill=(196, 196, 198)); blocco(im, 'VICE OMBRA', (268, 425, 440, 560), 56, 30, RYE, (25, 25, 25))
+        else: dr.rectangle((255, 435, 460, 535), fill=(22, 22, 22)); blocco(im, 'OMBRA', (262, 440, 455, 530), 50, 30, RYE, (180, 178, 178))
+        salva(im, 'r_'+k)

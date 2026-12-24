@@ -15,9 +15,10 @@ const RUOLI := {
 }
 const SEMI := {"P": "Picche", "C": "Cuori", "Q": "Quadri", "F": "Fiori"}
 const VALORI := {"A": 14, "K": 13, "Q": 12, "J": 11}
-const ESPANSIONI := ["dodge", "noon", "pugno", "wws", "gold", "valle", "promo"]
+const ESPANSIONI := ["dodge", "noon", "pugno", "wws", "gold", "valle", "armed", "rapina", "leggende", "ombre", "promo"]
 const NOMI_ESP := {"dodge": "Dodge City", "noon": "Mezzogiorno di fuoco", "pugno": "Per un pugno di carte", "wws": "Wild West Show",
-	"gold": "Gold Rush", "valle": "La valle delle ombre", "promo": "Carte promo"}
+	"gold": "Gold Rush", "valle": "La valle delle ombre", "promo": "Carte promo",
+	"armed": "Armed & Dangerous", "rapina": "La grande rapina al treno", "leggende": "Leggende", "ombre": "Pistoleri ombra"}
 
 static func prepara() -> void:
 	if not J.is_empty():
@@ -45,7 +46,7 @@ static func ruolo(id: String) -> String:
 
 static func valore(c: int) -> int:
 	var v: String = MAZZO[c][1]
-	return VALORI[v] if VALORI.has(v) else int(v)
+	return VALORI[v] if VALORI.has(v) else int(v)      # i Vagoni non hanno valore: 0
 
 ## offusca un testo: la stessa funzione e' in web/js/rete.js (non e' crittografia: serve a non lasciare
 ## i ruoli e le mani in chiaro nella stanza)

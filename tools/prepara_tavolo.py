@@ -32,12 +32,23 @@ sv(Image.open(A[29]).convert('RGB').resize((1100, 475)), 'pergamena', 84)
 # dorsi
 def tondo(im, r=.055):
     im = im.convert('RGB').resize((420, 653), Image.LANCZOS); M = Image.new('L', (840, 1306), 0); ImageDraw.Draw(M).rounded_rectangle((2, 2, 837, 1303), int(840*r*1.9), fill=255); im.putalpha(M.resize((420, 653), Image.LANCZOS)); return im
-for i, n in ((16, 'd_gioco'), (31, 'd_ruolo'), (3, 'd_personaggio'), (18, 'd_noon'), (30, 'd_pugno'), (33, 'd_wws'), (32, 'd_gold')):
+for i, n in ((16, 'd_gioco'), (31, 'd_ruolo'), (3, 'd_personaggio'), (18, 'd_noon'), (30, 'd_pugno'), (33, 'd_wws'), (32, 'd_gold'), (35, 'd_treno'), (41, 'd_imprese')):
     im = Image.open(A[i]).convert('RGBA'); b = Image.new('RGBA', im.size, 'white'); b.alpha_composite(im); sv(tondo(b), n)
 # gettoni
 for i, n in ((11, 't_vita'), (26, 't_pepita')):
     im = Image.open(A[i]).convert('RGBA'); im.thumbnail((160, 160), Image.LANCZOS); M = Image.new('L', (640, 640), 0); ImageDraw.Draw(M).ellipse((6, 6, 633, 633), fill=255); im.putalpha(M.resize(im.size, Image.LANCZOS)); sv(im, n, 90)
 im = Image.open('%s' % os.path.join(OUT, 't_vita.webp')).convert('LA').convert('RGBA'); al = im.split()[3].point(lambda q: int(q*.38)); im.putalpha(al); sv(im, 't_vuota', 90)
+for i, n in ((21, 't_carica'), (2, 't_fama0'), (22, 't_fama1'), (9, 't_fama2'), (10, 't_fama3'), (24, 't_fama4'), (27, 't_fama5'), (43, 't_fama6'), (5, 't_fama7')):
+    im = Image.open(A[i]).convert('RGBA'); q = np.array(im)     # via il fondo bianco o nero attorno alla sagoma
+    M = np.zeros((q.shape[0]+2, q.shape[1]+2), 'uint8'); g = q[..., :3].copy()
+    for p in ((0, 0), (0, q.shape[0]-1), (q.shape[1]-1, 0), (q.shape[1]-1, q.shape[0]-1)):
+        if q[p[1], p[0], 3] > 0 and q[p[1], p[0], :3].min() > 200: cv2.floodFill(g, M, p, (0, 0, 0), (12,)*3, (12,)*3, cv2.FLOODFILL_MASK_ONLY | (255 << 8))
+    q[..., 3] = np.where(M[1:-1, 1:-1] > 0, 0, q[..., 3]); im = Image.fromarray(q); im = im.crop(im.split()[3].getbbox()); im.thumbnail((120, 120), Image.LANCZOS); c = Image.new('RGBA', (120, 120), (0, 0, 0, 0)); c.paste(im, ((120-im.width)//2, (120-im.height)//2)); sv(c, n, 90)
+L = Image.open(A[38]).convert('RGB')
+VISI = {'bart': (105, 15, 200), 'jack': (75, 20, 200), 'janet': (75, 20, 200), 'gringo': (75, 40, 200), 'jesse': (55, 15, 210), 'jourdonnais': (60, 20, 220), 'kit': (120, 25, 200), 'lucky': (70, 20, 190), 'paul': (80, 15, 190), 'pedro': (105, 25, 200),
+ 'rose': (75, 20, 190), 'sid': (70, 15, 210), 'slab': (50, 20, 200), 'suzy': (100, 20, 180), 'sam': (45, 20, 180), 'willy': (170, 90, 170)}
+for k, (n, _) in d.LEG.items():
+    x, y, w = VISI[k]; x += n%10*350; y += n//10*641; sv(L.crop((x, y, x+w, y+w)).resize((260, 260), Image.LANCZOS), 'f_l_'+k, 84)
 # ritratti dei personaggi (dalla carta originale)
 for k, v in d.P.items():
     im = Image.open(m[v[0]][0]).convert('RGB').resize((707, 1100), Image.LANCZOS).crop((124, 262, 508, 646)).resize((260, 260), Image.LANCZOS); sv(im, 'f_'+k, 82)

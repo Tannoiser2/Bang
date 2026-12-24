@@ -209,6 +209,181 @@ R = {
  'rinnegato': ('78_378', 'Rinnegato', "Rimani l'ultimo in gioco!"),
 }
 
+# ================================================================ seconda parte: Armed & Dangerous, La grande rapina al treno, Leggende
+# bordo a = arancione: resta in gioco con delle cariche
+T.update({
+ 'frusta': ('Frusta', 'a', 'Paga 3 cariche: scarta una carta in gioco davanti a un giocatore qualsiasi.', 'FRUSTA', None, None),
+ 'squaw': ('Squaw', 'm', 'Scarta una carta in gioco davanti a un giocatore qualsiasi. Se paghi 2 cariche la prendi in mano.', None, None, None),
+ 'giulatesta': ('Giù la testa!', 'm', 'Vale come un Mancato!. Se paghi 2 cariche la riprendi in mano.', 'GIÙ LA TESTA!', None, None),
+ 'bomba': ('Bomba', 'a', 'Si gioca su un giocatore qualsiasi. All\'inizio del suo turno «estrae!»: con Cuori o Quadri la passa a chi vuole, con Fiori o Picche toglie 2 cariche. Se finiscono, perde 2 punti vita.', 'BOMBA', None, None),
+ 'bandoliera': ('Bandoliera', 'a', 'Paga 1 carica: una volta nel tuo turno puoi giocare un BANG! in più.', 'BANDOLIERA', None, None),
+ 'fusto': ('Fusto di birra', 'a', 'Paga 3 cariche: recuperi 1 punto vita.', 'FUSTO DI BIRRA', None, None),
+ 'doppietta': ('Doppietta', 'a', 'Arma di portata 1. Paga 1 carica quando giochi un BANG! di Quadri: non può essere annullato.', 'DOPPIETTA', None, None),
+ 'cassa': ('Cassa', 'a', 'Paga 2 cariche: vale come un Mancato!.', 'CASSA', None, None),
+ 'bigfifty': ('Big Fifty', 'a', 'Arma di portata 6. Paga 1 carica quando giochi un BANG!: contro quel colpo il bersaglio non può usare la sua abilità né le sue carte in gioco.', None, None, None),
+ 'ricarica': ('Ricarica', 'm', 'Aggiungi 3 cariche alle tue carte arancioni e al tuo personaggio, come vuoi.', 'RICARICA', None, None),
+ 'asso': ('Asso nella manica', 'a', 'Paga 2 cariche: peschi 1 carta.', 'ASSO NELLA MANICA', None, None),
+ 'freccia': ('Freccia', 'm', 'Un giocatore scarta un BANG! dalla mano o perde 1 punto vita. Per ogni carica che paghi scegli un altro bersaglio.', 'FRECCIA', None, None),
+ 'colporapido': ('Colpo rapido', 'm', 'Un colpo a un giocatore a portata: non conta come il BANG! del turno. Per ogni carica che paghi spari a un altro giocatore.', 'COLPO RAPIDO', None, None),
+ 'campanile': ('Campanile', 'a', 'Paga 1 carica: per la prossima carta che giochi vedi tutti a distanza 1.', 'CAMPANILE', None, None),
+ 'rotolacampo': ('Rotolacampo', 'a', 'Paga 1 carica: un giocatore qualsiasi ripete un\'estrazione appena fatta.', 'ROTOLACAMPO', None, None),
+ 'carovana': ('Carovana', 'm', 'Peschi 2 carte. Ne peschi 1 in più ogni 2 cariche che paghi.', 'CAROVANA', None, None),
+ 'buntline': ('Buntline Special', 'a', 'Arma di portata 2. Paga 1 carica quando giochi un BANG!: se è annullato, il bersaglio scarta una carta a sua scelta dalla mano.', None, None, None),
+ 'ruggine': ('Ruggine', 'm', 'Tutti gli altri spostano sul tuo personaggio 1 carica da ogni loro carta arancione e dal loro personaggio.', 'RUGGINE', None, None),
+ 'goccetto': ('Un goccetto', 'm', 'Recuperi 1 punto vita, più 1 ogni 3 cariche che paghi.', 'UN GOCCETTO', None, None),
+ 'grimaldello': ('Grimaldello', 'a', 'Paga 3 cariche: peschi una carta dalla mano di un giocatore qualsiasi.', 'GRIMALDELLO', None, None),
+ 'flintlock': ('Flintlock', 'm', 'Un colpo a un giocatore a portata: non conta come il BANG! del turno. Se paghi 2 cariche e il colpo è annullato, la riprendi in mano.', None, None, None),
+ 'thunderer': ('Thunderer', 'a', 'Arma di portata 3. Paga 1 carica quando giochi un BANG!: riprendi in mano quella carta.', None, None, None),
+ # ---- La grande rapina al treno
+ 'cassaforte': ('Cassaforte', 'b', 'Alla fine del tuo turno peschi 1 carta.', 'CASSAFORTE', None, None),
+ 'prossima': ('Prossima fermata', 'm', 'Peschi 1 carta e il treno avanza di 1 stazione.', 'PROSSIMA FERMATA', None, None),
+ 'ricercatissimi': ('Ricercatissimi', 'm', 'Peschi 1 carta. Poi tutti «estraggono!»: chi estrae Picche perde 1 punto vita.', 'RICERCATISSIMI', None, None),
+ 'scambio': ('Scambio', 'm', 'Scambia una tua carta in gioco con una carta in gioco davanti a un altro giocatore.', 'SCAMBIO', None, None),
+ 'saccosoldi': ('Sacco di soldi', 'm', 'Se la prima carta degli scarti ha il bordo marrone, copia il suo effetto.', 'SACCO DI SOLDI', None, None),
+ 'rapinatreno': ('Rapina al treno', 'm', 'Vale come il BANG! del turno, a ogni distanza. Per ogni sua carta in gioco il bersaglio sceglie: la scarta o subisce un BANG!.', 'RAPINA AL TRENO', None, None),
+ 'mappa': ('Mappa', 'b', 'Nel tuo turno, prima di pescare, guardi le prime 2 carte del mazzo: puoi scartarne 1.', 'MAPPA', None, None),
+ 'coltello': ('Revolver a coltello', 'm', 'Vale come il BANG! del turno. Poi «estrai!»: con J, Q, K o A riprendi in mano questa carta.', 'REVOLVER A COLTELLO', None, None),
+ 'tuttovapore': ('A tutto vapore', 'm', 'Il treno arriva subito al capolinea. L\'effetto della Locomotiva raddoppia o non c\'è: decidi tu.', 'A TUTTO VAPORE', None, None),
+ 'scansato': ('Scansato!', 'm', 'Vale come un Mancato!. Prendi in mano la carta con cui ti hanno sparato.', 'SCANSATO!', None, None),
+ 'serbatoio': ('Serbatoio', 'm', 'Prendi gratis un Vagone del treno a tua scelta.', 'SERBATOIO', None, None),
+ 'dragoon': ('Dragoon', 'b', 'Arma di portata 2. Puoi giocare un BANG! in più nel tuo turno.', None, None, None),
+ 'cactus': ('Cactus', 'm', 'Vale come un Mancato!. Poi «estrai!»: con Cuori o Quadri recuperi 1 punto vita.', None, None, None),
+ 'rimborso': ('Rimborso', 'b', 'Quando un altro giocatore pesca o scarta una delle tue altre carte, peschi 1 carta.', 'RIMBORSO', None, None),
+ # ---- i Vagoni: carte blu speciali, non entrano mai in mano
+ 'vpasseggeri': ('Vagone passeggeri', 'b', 'Scartalo nel tuo turno: peschi una carta, dalla mano o in gioco, a un altro giocatore.', None, None, None),
+ 'vletto': ('Vagone letto', 'b', 'Una volta per turno puoi scartare un\'altra tua carta blu (anche un Vagone) come un BANG! in più.', None, None, None),
+ 'vcarbone': ('Vagone carbone', 'b', 'Scartalo nel tuo turno: peschi 1 carta e fai scartare un Vagone a un giocatore a tua scelta.', None, None, None),
+ 'vposta': ('Vagone postale', 'b', 'Scartalo nel tuo turno: peschi 3 carte e ne dai 1 a un giocatore a tua scelta.', None, None, None),
+ 'vprivato': ('Vagone privato', 'b', 'Finché non hai carte in mano non puoi essere bersaglio di carte BANG!.', None, None, None),
+ 'vprigionieri': ('Vagone prigione', 'b', 'Indiani! e Duello giocati dagli altri non hanno effetto su di te.', None, None, None),
+ 'vcirco': ('Vagone del circo', 'b', 'Scartalo nel tuo turno: ogni altro giocatore scarta una sua carta in gioco.', None, None, None),
+ 'vsalotto': ('Vagone salotto', 'b', 'Scartalo nel tuo turno: peschi 2 Vagoni dal mazzo, uno lo metti davanti a te e l\'altro davanti a un altro giocatore.', None, None, None),
+ 'vespresso': ('Vagone espresso', 'b', 'Scartalo nel tuo turno: il turno finisce subito, scarti la mano e giochi un altro turno.', None, None, None),
+ 'vbagagli': ('Bagagliaio', 'b', 'Scartalo come un Mancato!, un Panico!, un Cat Balou o un BANG! in più.', None, None, None),
+ 'vlegname': ('Vagone legname', 'b', 'Si gioca su chiunque. Chi ce l\'ha vede tutti gli altri a distanza aumentata di 1.', None, None, None),
+ 'vbestiame': ('Vagone bestiame', 'b', 'Scartalo nel tuo turno: guardi le prime 3 carte degli scarti e ne prendi 1.', None, None, None),
+ 'vfantasma': ('Vagone fantasma', 'b', 'Si gioca su chiunque, tranne lo Sceriffo. Chi è eliminato resta in gioco, ma non può guadagnare né perdere punti vita.', None, None, None),
+ 'vpanorama': ('Vagone panoramico', 'b', 'Vedi gli altri a distanza -1 e gli altri ti vedono a distanza +1.', None, None, None),
+ 'vcoda': ('Vagone di coda', 'b', 'Puoi scartare un\'altra tua carta blu (anche un Vagone) come un Mancato!.', None, None, None),
+ 'vristorante': ('Vagone ristorante', 'b', 'All\'inizio del tuo turno «estrai!»: con Cuori recuperi 1 punto vita.', None, None, None),
+})
+PORTATA.update({'doppietta': 1, 'bigfifty': 6, 'buntline': 2, 'thunderer': 3, 'dragoon': 2})
+ARMED = '''19_911 frusta 5F;19_923 squaw 3Q;19_935 giulatesta 3Q;19_927 bomba 7Q;19_915 bandoliera 2C;19_933 catbalou 3C;19_938 bang 2Q;19_912 fusto 4C;19_929 doppietta 6F;19_916 cassa 3C;19_917 bigfifty QP;19_919 ricarica 4Q;19_968 asso AC;19_937 bang 2F;19_924 freccia 5Q;19_969 colporapido 3P;19_921 mancato KP;19_928 campanile 7F;19_930 rotolacampo 4F;19_936 carovana 2P;19_914 buntline JP;19_934 ruggine 9P;19_920 goccetto 5C;19_926 grimaldello 2F;19_931 bang 6C;19_922 bang 3Q;19_932 flintlock AP;19_925 thunderer 3F'''
+RAPINA = '''73_982 cassaforte 9C;73_974 prossima 2Q;73_972 ricercatissimi KP;73_984 scambio 6C;73_973 saccosoldi QF;73_978 rapinatreno 4Q;73_979 mappa 3Q;73_970 prossima KF;73_971 coltello 5Q;73_981 tuttovapore 2P;73_976 scansato QF;73_980 serbatoio 8C;73_983 dragoon JP;73_985 cactus 7C;73_1054 rapinatreno JF;73_975 rimborso 3P'''
+VAGONI = [('27_672', 'vpasseggeri'), ('27_675', 'vletto'), ('27_664', 'vcarbone'), ('27_670', 'vposta'), ('27_674', 'vprivato'), ('27_673', 'vprigionieri'), ('27_663', 'vcirco'), ('27_668', 'vsalotto'), ('27_666', 'vespresso'), ('27_646', 'vbagagli'),
+ ('27_669', 'vlegname'), ('27_662', 'vbestiame'), ('27_667', 'vfantasma'), ('27_671', 'vpanorama'), ('27_661', 'vcoda'), ('27_665', 'vristorante')]
+# riquadri di testo sulle carte nuove: (rettangolo, testo, corpo massimo)
+RIQ = {
+ 'frusta': [((.16, .803, .845, .868), 'Scarta una carta in gioco.', 40)],
+ 'squaw': [((.10, .675, .90, .728), 'Scarta una carta in gioco.', 40), ((.16, .80, .845, .9), 'Prendi in mano la carta scartata.', 38)],
+ 'giulatesta': [((.16, .83, .845, .893), 'Riprendi in mano questa carta.', 38)],
+ 'bomba': [((.09, .68, .91, .897), 'Giocala su chiunque. A inizio turno «estrae!»: Cuori o Quadri, la passa a un altro. Fiori o Picche, toglie 2 cariche: se finiscono, perde 2 punti vita.', 34)],
+ 'bandoliera': [((.165, .775, .845, .883), 'Una volta per turno puoi giocare un BANG! in più.', 36)],
+ 'doppietta': [((.16, .805, .845, .895), 'Se giochi un BANG! di Quadri, non può essere annullato.', 36)],
+ 'bigfifty': [((.16, .775, .845, .878), 'Annulla abilità e carte in gioco del bersaglio.', 36)],
+ 'freccia': [((.09, .672, .92, .737), 'Un giocatore scarta un BANG! dalla mano o perde 1 punto vita.', 32), ((.16, .833, .845, .895), 'Un altro bersaglio diverso.', 36)],
+ 'colporapido': [((.16, .814, .85, .872), 'Spara a un altro giocatore.', 36)],
+ 'campanile': [((.16, .773, .845, .883), 'Per la prossima carta che giochi vedi tutti a distanza 1.', 36)],
+ 'rotolacampo': [((.16, .794, .845, .868), 'Fai ripetere un «estrai!» a un giocatore.', 34)],
+ 'buntline': [((.16, .755, .845, .897), 'Se il BANG! è annullato, il bersaglio scarta una carta a sua scelta dalla mano.', 36)],
+ 'ruggine': [((.08, .72, .92, .87), 'Gli altri spostano sul tuo personaggio 1 carica da ogni loro carta arancione e dal loro personaggio.', 36)],
+ 'grimaldello': [((.165, .785, .845, .88), 'Pesca una carta dalla mano di un giocatore.', 38)],
+ 'flintlock': [((.16, .802, .845, .897), 'Se è annullata, riprendila in mano.', 38)],
+ 'thunderer': [((.16, .796, .845, .868), 'Riprendi in mano il BANG!.', 38)],
+ 'ricarica': [((.09, .75, .91, .89), 'Aggiungi 3 cariche alle tue carte e al tuo personaggio.', 42)],
+ 'cassaforte': [((.11, .735, .91, .865), 'Alla fine del tuo turno pesca 1 carta.', 44)],
+ 'prossima': [((.11, .825, .91, .885), 'Il treno avanza di 1 stazione.', 40)],
+ 'ricercatissimi': [((.11, .765, .91, .87), 'Ogni giocatore «estrae!»: con Picche perde 1 punto vita.', 38)],
+ 'scambio': [((.11, .755, .91, .87), 'Scambia una tua carta in gioco con un\'altra carta in gioco.', 40)],
+ 'saccosoldi': [((.11, .745, .91, .86), 'Se la prima carta degli scarti ha il bordo marrone, copia il suo effetto.', 38)],
+ 'rapinatreno': [((.10, .73, .92, .87), 'Conta come il BANG! del turno. Per ogni sua carta in gioco il bersaglio sceglie: la scarta o subisce un BANG!.', 34)],
+ 'mappa': [((.11, .73, .91, .875), 'Nel tuo turno, prima di pescare, guarda le prime 2 carte del mazzo: puoi scartarne 1.', 38)],
+ 'coltello': [((.11, .725, .91, .87), 'Conta come il BANG! del turno. «Estrai!»: con J, Q, K, A riprendi questa carta in mano.', 38)],
+ 'tuttovapore': [((.10, .745, .92, .865), 'Manda il treno al capolinea. Raddoppia o annulla l\'effetto della Locomotiva.', 38)],
+ 'scansato': [((.11, .815, .91, .88), 'Prendi la carta che ti ha mancato.', 38)],
+ 'serbatoio': [((.11, .755, .91, .87), 'Prendi gratis un Vagone del treno a tua scelta.', 42)],
+ 'dragoon': [((.10, .75, .92, .875), 'Puoi giocare un BANG! in più nel tuo turno.', 40)],
+ 'rimborso': [((.11, .735, .91, .89), 'Quando un altro giocatore pesca o scarta una delle tue altre carte, pesca 1 carta.', 40)],
+}
+P.update({
+ 'canton': ('36_776', 'Frankie Canton', 4, 'armed', 'Una volta nel suo turno può prendere 1 carica da una carta qualsiasi e metterla qui.'),
+ 'preacher': ('36_773', 'Al Preacher', 4, 'armed', 'Quando un altro giocatore gioca una carta blu o arancione, può pagare 2 cariche per pescare 1 carta.'),
+ 'mexicali': ('36_774', 'Mexicali Kid', 4, 'armed', 'Una volta nel suo turno può pagare 2 cariche per sparare un BANG! in più, senza carta.'),
+ 'bass': ('36_770', 'Bass Greeves', 4, 'armed', 'Una volta nel suo turno può scartare 1 carta dalla mano per aggiungere 2 cariche a una sua carta.'),
+ 'julie': ('36_771', 'Julie Cutter', 4, 'armed', 'Quando un giocatore le fa perdere punti vita «estrae!»: con Cuori o Quadri lui è bersaglio di un BANG!.'),
+ 'mary': ('36_772', 'Bloody Mary', 4, 'armed', 'Ogni volta che un suo BANG! è annullato, pesca 1 carta.'),
+ 'ringo': ('36_769', 'Red Ringo', 5, 'armed', 'Comincia con 4 cariche. Una volta nel suo turno può spostarne fino a 2 da qui alle sue carte.'),
+ 'abigail': ('36_775', 'Ms. Abigail', 4, 'armed', 'Può ignorare le carte marroni di valore J, Q, K e A, se è l\'unico bersaglio.'),
+ 'shade': ('37_777', "Shade O'Connor", 4, 'rapina', 'Quando il treno avanza fuori dal suo turno, può scartare 1 carta dalla mano per pescarne 1.'),
+ 'benny': ('37_783', 'Benny Brawler', 4, 'rapina', 'Nel suo turno può prendere quanti Vagoni vuole dal treno.'),
+ 'blaze': ('37_780', 'Sgt. Blaze', 5, 'rapina', 'Quando una sua carta o un suo effetto colpisce più giocatori, può risparmiarne 1.'),
+ 'evan': ('37_778', 'Evan Babbit', 4, 'rapina', 'Quando è bersaglio di un BANG!, può scartare una carta dello stesso seme per deviarlo su un altro giocatore a distanza 1.'),
+ 'zippy': ('37_779', 'Zippy Roy', 5, 'rapina', 'Una volta nel suo turno può far avanzare il treno di 1 stazione.'),
+ 'manuelita': ('37_784', 'Manuelita', 4, 'rapina', 'Ogni volta che il treno arriva al capolinea, pesca 2 carte.'),
+ 'sancho': ('37_781', 'Sancho', 3, 'rapina', 'Una volta nel suo turno può prendere gratis un Vagone del treno a sua scelta.'),
+ 'jimmy': ('37_782', 'Jimmy Texas', 4, 'rapina', 'Alla fine del suo turno pesca 1 carta.'),
+})
+# stazioni: id: (immagine, nome, che cosa si paga)
+ST = {
+ 'boomtown': ('28_676', 'Boom Town', 'Scarta un BANG!.'),
+ 'catico': ('28_649', 'Catico', 'Scarta un Cat Balou o un Panico!.'),
+ 'creepy': ('28_650', 'Creepy Creek', 'Scarta una carta di Picche.'),
+ 'deathwood': ('28_652', 'Deathwood', 'Scarta una carta blu.'),
+ 'dodgeville': ('28_653', 'Dodgeville', 'Scarta un Mancato!.'),
+ 'wroth': ('28_654', 'Fort Wroth', 'Scarta una carta di valore 10, J, Q, K o A.'),
+ 'miners': ('28_656', "Miner's Oath", 'Scarta una carta di Quadri.'),
+ 'santafe': ('28_657', 'San Tafe', 'Scarta una carta di Cuori.'),
+ 'crowns': ('28_651', "Crown's Hole", 'Scarta una Birra.'),
+ 'frisco': ('28_655', 'Frisco', 'Scarta una carta di Fiori.'),
+ 'tombrock': ('28_658', 'Tombrock', "Perdi 1 punto vita (mai l'ultimo)."),
+ 'yooma': ('28_660', 'Yooma', 'Scarta una carta di valore da 2 a 9.'),
+ 'virginia': ('28_659', 'Virginia Town', 'Scarta 2 carte qualsiasi.'),
+}
+LOCO = {
+ 'ironhorse': ('08_645', 'Ironhorse', 'Al capolinea ogni giocatore è bersaglio di un BANG!.'),
+ 'leland': ('ALTRI_36', 'Leland', 'Al capolinea vale come un Emporio.'),
+}
+# Leggende: il lato leggendario dei personaggi base (posto nel foglio, testo)
+LEG = {
+ 'bart': (0, 'Quando perde un punto vita, pesca 2 carte.'),
+ 'jack': (1, 'Può scoprire carte finché la loro somma supera 21: le pesca tutte.'),
+ 'janet': (2, 'Ogni sua carta vale come BANG! o come Mancato!.'),
+ 'gringo': (3, 'Se lo colpisce un giocatore, pesca 1 carta dalla sua mano e la carta che l\'ha colpito.'),
+ 'jesse': (4, 'Guarda la mano di un giocatore e ne pesca 1 carta, poi ne pesca 1 dal mazzo.'),
+ 'jourdonnais': (5, 'Se è bersaglio di una carta marrone può «estrarre!»: con J, Q, K, A la ignora.'),
+ 'kit': (6, 'Pesca 3 carte. Può darne 1 a un altro giocatore.'),
+ 'lucky': (7, 'Quando «estrae!» scopre 2 carte e ne sceglie 1. Se è il suo turno, la prende in mano.'),
+ 'paul': (8, 'Tutti lo vedono a distanza +1. Per giocare un BANG! contro di lui serve scartare un\'altra carta dalla mano.'),
+ 'pedro': (9, 'Pesca 2 carte, più la prima degli scarti.'),
+ 'rose': (10, 'Vede tutti a distanza 1. Una volta per turno può scartare una sua carta blu, in mano o in gioco, come un Panico!.'),
+ 'sid': (11, 'Può scartare 2 carte per recuperare 1 punto vita. Una volta per turno, se recupera un punto vita, può sparare un BANG! gratis.'),
+ 'slab': (12, 'I suoi BANG! non si possono annullare. Se rivendica un\'Impresa può togliere anche l\'ultimo punto vita.'),
+ 'suzy': (13, 'Quando ha meno di 2 carte in mano, pesca fino ad averne 2.'),
+ 'sam': (14, 'Prende tutte le carte di chi è eliminato. Se è eliminato, resta in gioco con 4 punti vita ma torna sul lato normale.'),
+ 'willy': (15, 'Può giocare quanti BANG! vuole. Invece di rivendicare un\'Impresa può sparare un BANG! gratis.'),
+}
+# Imprese: (posto nel foglio, nome, che cosa bisogna fare)
+IMP = {
+ 'scrugs': (0, 'La ballata di Scrugs', 'Perdi un Duello.'),
+ 'banda': (1, 'La banda del vecchio West', 'Colpisci 2 o più giocatori nello stesso turno.'),
+ 'compagnia': (2, 'Buona compagnia', 'Scarta una carta e giocane una con lo stesso nome.'),
+ 'cartainpiu': (3, 'Per qualche carta in più', 'Scarta almeno 1 carta in eccesso alla fine del turno.'),
+ 'cinquanta': (4, 'Cinquanta pistole', "Prendi o scarta un'arma."),
+ 'collo': (5, 'Collo di bottiglia', 'Scarta una Birra.'),
+ 'frontiera': (6, 'La frontiera', 'Scarta tutta la tua mano (anche se è vuota).'),
+ 'mille': (7, 'Mille modi per morire', "Mostra dalla mano un Mancato! e un'altra carta dello stesso seme."),
+ 'rapida': (8, 'Una morte rapida', 'Colpisci con una carta BANG! un giocatore che ha tutti i suoi punti vita.'),
+ 'yoomat': (9, 'Il treno per Yooma', 'Fai un «estrai!», o fallo fare a un altro giocatore.'),
+ 'orgoglio': (10, "Ferito nell'orgoglio", 'Un altro giocatore annulla un tuo BANG!.'),
+ 'wilhelm': (11, "L'urlo di Wilhelm", 'Gioca un BANG! a distanza 2 o più.'),
+ 'oregon': (12, "La pista dell'Oregon", 'Quando peschi, rinuncia alla prima carta.'),
+ 'senzanome': (13, 'Il senza nome', "Perdi 1 punto vita (non l'ultimo)."),
+ 'eroe': (14, "L'ultimo eroe", 'Scarta una tua carta blu in gioco.'),
+ 'azzardo': (15, "Il gioco d'azzardo", 'Scarta un BANG!.'),
+}
+R['ombra_v'] = ('ALTRI_42', 'Rinnegato ombra', 'Sta con la Legge: elimina i Fuorilegge!')
+R['ombra_f'] = ('70_1055', 'Rinnegato ombra', 'Sta con i Fuorilegge: elimina lo Sceriffo!')
+
 def mazzo(t, exp):
     l = []
     for r in t.split(';'):
@@ -216,4 +391,4 @@ def mazzo(t, exp):
         l.append({'t': tipo, 'v': vs[:-1], 's': vs[-1], 'e': exp, 'im': im})
     return l
 
-MAZZO = mazzo(BASE, 'base') + mazzo(DODGE, 'dodge') + mazzo(VALLE, 'valle')
+MAZZO = mazzo(BASE, 'base') + mazzo(DODGE, 'dodge') + mazzo(VALLE, 'valle') + mazzo(ARMED, 'armed') + mazzo(RAPINA, 'rapina') + [{'t': t, 'v': '', 's': '', 'e': 'vagoni', 'im': im} for im, t in VAGONI]

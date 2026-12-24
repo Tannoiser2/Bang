@@ -64,6 +64,7 @@ func _suono(s: Dictionary) -> void:
 		"morte": n = "morte"
 		"estrai": n = "buono" if s.get("ok", false) else "male"
 		"evento": n = "evento"
+		"treno": n = "treno"
 		"esplode": n = "esplode"
 		"turno": n = "turno" if v.main.io < 0 or int(s["p"]) == v.main.io else "tocca"
 		"pesca", "ruba", "scarta", "passa", "carte", "banco": n = "pesca"
@@ -183,12 +184,17 @@ func _diario(r: Rect2, n: int, c: int) -> void:
 
 func _centro(q) -> void:
 	var S: Dictionary = M.S
-	var ch: float = min(176.0, C.size.y * .42)
-	var cw := ch * 420 / 653
-	var y := C.position.y + C.size.y * .44 - ch / 2
-	var x := C.position.x + 8
 	# un panno al centro del tavolo
 	v.scatola(Rect2(C.position.x - 4, C.position.y + 4, C.size.x + 8, C.size.y - 8), Color(.12, .22, .13, .55), Color(.75, .55, .25, .5), 3, 40)
+	var su := 0.0
+	if M.treno():
+		su = _treno(q)
+	var alto := C.size.y - su
+	var ch: float = min(176.0, alto * .42 if su == 0 else alto - 130)
+	var cw := ch * 420 / 653
+	var cy: float = C.position.y + C.size.y * .44 if su == 0 else C.position.y + su + 8 + ch / 2
+	var y := cy - ch / 2
+	var x := C.position.x + 8 + (12.0 if su > 0 else 0.0)
 	for i in min(4, 1 + int(S["mazzo"].size() / 20.0)):
 		v.carta(Rect2(x - i * 2, y - i * 3, cw, ch), "d_gioco", Color.WHITE, i == 0)
 	v.riga("Mazzo %d" % S["mazzo"].size(), x - 10, y + ch + 16, cw + 20, 20, v.CREMA, v.fb, 1)
@@ -200,6 +206,7 @@ func _centro(q) -> void:
 		v.zona(Rect2(x, y, cw, ch), "scarti", func(): v.ingrandisci(n))
 		v.carta(Rect2(x, y, cw, ch), n)
 	v.riga("Scarti %d" % S["scarti"].size(), x - 10, y + ch + 16, cw + 20, 20, v.CREMA, v.fb, 1)
+	var sx := x + cw + 22
 	# eventi, a destra
 	var ev := []
 	if "noon" in S["esp"] or "pugno" in S["esp"]:
@@ -207,6 +214,7 @@ func _centro(q) -> void:
 	if "wws" in S["esp"]:
 		ev.append(["e_" + S["wws"] if S["wws"] != "" else "d_wws", "Wild West Show"])
 	x = C.end.x - 8 - ev.size() * (cw + 14) + 14
+	var dx := x - 22
 	for e in ev:
 		var n: String = e[0]
 		var r := Rect2(x, y, cw, ch)
@@ -216,25 +224,97 @@ func _centro(q) -> void:
 		v.carta(r, n)
 		v.riga(e[1], x - 14, y + ch + 16, cw + 28, 18, v.CREMA, v.fb, 1)
 		x += cw + 14
-	# Gold Rush: il mercato
-	if "gold" in S["esp"]:
-		var gh: float = min(210.0, C.size.y * .5)
-		var gw := gh * 420 / 653
-		var gx := C.get_center().x - (3 * gw + 24) / 2
-		for i in S["eqf"].size():
-			var n: String = "g_" + S["eqf"][i]
-			var r := Rect2(gx + i * (gw + 12), C.position.y + C.size.y * .44 - gh / 2, gw, gh)
-			var att := false
-			if q != null and q["tipo"] == "turno":
-				for o in q["opz"]:
-					if o["k"].begins_with("e%d" % i):
-						att = true
-			if att:
-				var su := v.zona(r, "eq%d" % i, func(): sel = {"eq": i})
-				v.scatola(r.grow(6), v.ORO if sel.get("eq", -1) == i or su else Color(v.ORO, .55 + .3 * sin(v.tempo * 5)), v.ORO, 0, 12)
-			else:
-				v.zona(r, "eqz%d" % i, func(): v.ingrandisci(n))
-			v.carta(r, n)
+	# in mezzo: il mercato di Gold Rush e le Imprese
+	var l := []
+	for i in S["eqf"].size():
+		l.append(["g_" + S["eqf"][i], i, {}])
+	for z in S["imp"]:
+		l.append(["i_" + z["k"], -1, z["s"]])
+	if l.is_empty():
+		return
+	var gh: float = min(210.0, alto * .5 if su == 0 else ch + 16)
+	var gw := gh * 420 / 653
+	var spazio := dx - sx
+	if l.size() * (gw + 12) > spazio:
+		gw = spazio / l.size() - 10
+		gh = gw * 653 / 420
+	var righe := 1
+	var ng: int = S["eqf"].size()
+	if su > 0 and ng > 0 and not S["imp"].is_empty() and min(190.0, (alto - 104) / 2) > gh:       # due file: mercato sopra, Imprese sotto
+		righe = 2
+		gh = min(190.0, (alto - 104) / 2)
+		gw = min(gh * 420 / 653, spazio / max(ng, S["imp"].size()) - 10)
+		gh = gw * 653 / 420
+	var gx := (sx + dx) / 2 - (l.size() * (gw + 12) - 12) / 2
+	for i in l.size():
+		var n: String = l[i][0]
+		var e: int = l[i][1]
+		var r := Rect2(gx + i * (gw + 12), cy - gh / 2, gw, gh)
+		if righe == 2:
+			var nr: int = ng if e >= 0 else l.size() - ng
+			var j: int = i if e >= 0 else i - ng
+			r.position = Vector2((sx + dx) / 2 - (nr * (gw + 12) - 12) / 2 + j * (gw + 12), C.position.y + su + 6 + (0.0 if e >= 0 else gh + 10))
+		var att := false
+		if q != null and q["tipo"] == "turno":
+			for o in q["opz"]:
+				if (e >= 0 and o["k"].begins_with("e%d" % e) and o.has("costo")) or (e < 0 and o.get("img", "") == n):
+					att = true
+		if att:
+			var sc := {"eq": e} if e >= 0 else {"im": n}
+			var sopra := v.zona(r, "eq%d" % i, func(): sel = sc)
+			v.scatola(r.grow(6), v.ORO if sel == sc or sopra else Color(v.ORO, .55 + .3 * sin(v.tempo * 5)), v.ORO, 0, 12)
+		else:
+			v.zona(r, "eqz%d" % i, func(): v.ingrandisci(n))
+		v.carta(r, n)
+		# segnalini Fama
+		var k := 0
+		for p in l[i][2]:
+			for z in l[i][2][p]:
+				var b := gw * .24
+				v.draw_texture_rect(v.T("t_fama%d" % (p % 8)), Rect2(r.position.x + 4 + (k % 4) * (b + 1), r.position.y + 4 + int(k / 4.0) * (b + 1), b, b), false)
+				k += 1
+
+## il binario: le stazioni in fila, sotto il treno che le attraversa. Ritorna l'altezza usata
+func _treno(q) -> float:
+	var tr: Dictionary = M.S["tr"]
+	var n: int = tr["st"].size()
+	var posti := n + 1              # un posto prima della prima stazione
+	var w: float = min(132.0, (C.size.x - 40) / posti - 6)
+	var hs := w * .74
+	var hv := w * .40
+	var x0 := C.get_center().x - posti * (w + 6) / 2 + 3
+	var y := C.position.y + 14
+	var sc: Dictionary = M.S["scena"]
+	var u: float = ease(clamp(t / .9, 0, 1), -2.0) if sc.get("k", "") == "treno" and M.in_pausa else 1.0
+	for i in n:
+		var st: String = tr["st"][i]
+		var r := Rect2(x0 + (i + 1) * (w + 6), y, w, hs)
+		var nn := "s_" + st
+		v.zona(r, "st%d" % i, func(): v.ingrandisci(nn))
+		v.scatola(r.grow(2), v.INCH, Color("8a5a2b"), 2, 6)
+		v.draw_texture_rect_region(v.T(nn), r, Rect2(0, 58, 420, 311))
+		v.scatola(Rect2(r.position.x, r.end.y - 19, w, 19), Color(.1, .04, .02, .82))
+		v.riga(Dati.J["staz"][st]["n"], r.position.x + 3, r.end.y - 9, w - 6, 16, v.CREMA, v.fb, 1)
+	var yb := y + hs + 6
+	for k in 2:
+		v.draw_line(Vector2(x0, yb + hv + 1 + k * 5), Vector2(x0 + posti * (w + 6) - 6, yb + hv + 1 + k * 5), Color(.08, .04, .02, .9) if k == 0 else Color(.35, .2, .1, .9), 3)
+	var lx: float = x0 + (tr["pos"] + 1 - (1 - u)) * (w + 6)
+	for i in range(tr["vag"].size(), -1, -1):
+		var im: String = "o_" + tr["loco"] if i == 0 else Dati.img(tr["vag"][i - 1])
+		var r := Rect2(lx - i * (w + 6), yb, w, hv)
+		if r.position.x < x0 - 4 or r.position.x > x0 + posti * (w + 6) - w:
+			continue
+		var att := false
+		if i > 0 and q != null and q["tipo"] == "turno":
+			att = q["opz"].any(func(o): return o.has("tr") and o["img"] == im)
+		if att:
+			var su := v.zona(r, "vg%d" % i, func(): sel = {"im": im})
+			v.scatola(r.grow(5), v.ORO if su or sel.get("im", "") == im else Color(v.ORO, .55 + .3 * sin(v.tempo * 5)), v.ORO, 0, 8)
+		else:
+			v.zona(r, "vz%d" % i, func(): v.ingrandisci(im))
+		v.scatola(r.grow(1), Color("e9b765"), v.INCH, 2, 5)
+		v.draw_texture_rect_region(v.T(im), r, Rect2(0, 398, 420, 146) if i > 0 else Rect2(0, 350, 420, 168))
+	return hs + hv + 34
 
 func _attesa() -> String:
 	var l := M.in_attesa()
@@ -286,14 +366,14 @@ func _giocatore(p: int, q) -> void:
 	# ritratto
 	var rr := Rect2(r.position + Vector2(10, 10), Vector2(104, 104))
 	v.scatola(rr.grow(3), v.INCH, v.ORO if turno else Color("9a7040"), 3, 8)
-	v.draw_texture_rect(v.T("f_" + g["pers"]), rr, false, scuro)
-	var pn: String = g["pers"]
-	v.zona(rr, "f%d" % p, func(): v.ingrandisci("p_" + pn))
+	var pn: String = ("l_" if g["leg"] else "") + g["pers"]
+	v.draw_texture_rect(v.T("f_" + pn), rr, false, scuro)
+	v.zona(rr, "f%d" % p, func(): v.ingrandisci("p_" + pn if not pn.begins_with("l_") else pn))
 	# ruolo
 	var rw := 48.0
 	var ruolo := Rect2(r.end.x - rw - 10, r.position.y + 10, rw, rw * 653 / 420)
 	var noto: bool = g["scoperto"] or p == io
-	var ri: String = "r_" + g["ruolo"] if noto else "d_ruolo"
+	var ri: String = "r_" + M.ruolo_visto(p) if noto else "d_ruolo"
 	if noto:
 		v.zona(ruolo, "r%d" % p, func(): v.ingrandisci(ri))
 	v.carta(ruolo, ri, scuro)
@@ -314,16 +394,27 @@ func _giocatore(p: int, q) -> void:
 			for i in nm:
 				v.draw_texture_rect(v.T("t_vita" if i < g["vita"] else "t_vuota"), Rect2(x + i * (b + 2), r.position.y + 81 - b / 2, b, b), false)
 		else:
-			v.riga("FANTASMA", x, r.position.y + 80, w, 24, Color("a8d8e8"), v.ft)
+			v.riga("OMBRA" if g["ombra"] and M.ombre() else "FANTASMA", x, r.position.y + 80, w, 24, Color("a8d8e8"), v.ft)
 		var info := "Portata %d" % M.portata(p)
 		if io >= 0 and p != io and M.dentro(io):
 			info = "Distanza %d, portata %d" % [M.dist(io, p), M.portata(p)]
+		var gx := x
+		var ic := []
 		if g["pep"] > 0 or M.gold():
-			v.draw_texture_rect(v.T("t_pepita"), Rect2(x, r.position.y + 98, 22, 22), false)
-			v.riga(str(g["pep"]), x + 26, r.position.y + 109, 30, 21, v.ORO, v.fb)
-			v.riga(info, x + 60, r.position.y + 109, w - 50, 18, Color(v.CREMA, .75))
-		else:
-			v.riga(info, x, r.position.y + 109, w + 40, 18, Color(v.CREMA, .75))
+			ic.append(["t_pepita", g["pep"]])
+		if M.armed():
+			ic.append(["t_carica", g["car"]])
+		if M.leggende() and not g["leg"]:
+			ic.append(["t_fama%d" % (p % 8), g["fama"]])
+		for z in ic:
+			v.draw_texture_rect(v.T(z[0]), Rect2(gx, r.position.y + 98, 22, 22), false)
+			v.riga(str(z[1]), gx + 25, r.position.y + 109, 22, 21, v.ORO, v.fb)
+			gx += 44 if r.size.x > 380 else 38
+		if ic.size() > 1:
+			info = info.replace("Distanza", "dist.").replace("portata", "port.").replace("Portata", "Port.")
+		if ic.size() > 2 and r.size.x < 380:
+			info = info.split(",")[0]
+		v.riga(info, gx + (4 if gx > x else 0), r.position.y + 109, r.end.x - gx - 14, 18, Color(v.CREMA, .75))
 	if not den:
 		v.riga("ELIMINATO", r.position.x + 126, r.position.y + 96, w, 30, Color("d05a48"), v.ft)
 	# mano coperta e carte in gioco
@@ -374,6 +465,11 @@ func _giocatore(p: int, q) -> void:
 			if not az.is_valid():
 				v.zona(rc, "g%d_%d" % [p, i], usa if usa.is_valid() else func(): v.ingrandisci(n))
 			v.carta(rc, n)
+			if c >= 0 and S["car"].has(c):
+				var bb := Rect2(rc.position.x + 2, rc.end.y - cw * .46, cw * .9, cw * .42)
+				v.scatola(bb, Color(.1, .05, .02, .88), v.ORO, 2, 6)
+				v.draw_texture_rect(v.T("t_carica"), Rect2(bb.position + Vector2(3, 3), Vector2(bb.size.y - 6, bb.size.y - 6)), false)
+				v.riga(str(S["car"][c]), bb.position.x + bb.size.y, bb.get_center().y, bb.size.x - bb.size.y - 4, 24, v.CREMA, v.fb, 1)
 			if ("c%d" % c) in scelte:
 				v.scatola(rc, Color(v.ROSSO, .35), v.ROSSO, 4, 6)
 	if az.is_valid():
@@ -513,7 +609,7 @@ func _scena() -> void:
 				var hw := 330.0 * e
 				v.scatola(Rect2(mc.x - hw, mc.y - 84, hw * 2, 168), Color(.12, .05, .02, .94), v.ORO, 5, 14, 20)
 				if e > .9:
-					v.draw_texture_rect(v.T("f_" + M.G(p)["pers"]), Rect2(mc.x - 300, mc.y - 62, 124, 124), false)
+					v.draw_texture_rect(v.T("f_" + ("l_" if M.G(p)["leg"] else "") + M.G(p)["pers"]), Rect2(mc.x - 300, mc.y - 62, 124, 124), false)
 					v.riga("Turno di", mc.x - 150, mc.y - 34, 430, 30, v.ORO, v.fb)
 					v.riga(M.nome(p), mc.x - 150, mc.y + 18, 430, 58, v.CREMA, v.ft)
 				txt = ""
@@ -566,6 +662,8 @@ func _ops(q) -> Array:
 		elif sel.has("eq") and o["k"].begins_with("e%d" % sel["eq"]) and o.has("costo"):
 			l.append(o)
 		elif sel.has("x") and o["k"] == sel["x"]:
+			l.append(o)
+		elif sel.has("im") and o.get("img", "") == sel["im"] and not o.has("c"):
 			l.append(o)
 	return l
 
@@ -640,6 +738,8 @@ func _mano(q) -> void:
 				elif ops[0].has("img"):
 					tit = v.nome_img(ops[0]["img"])
 					tx = v.descrizione(ops[0]["img"]).split("\n")[0]
+					if ops[0].has("tr"):
+						tx += "\n" + " ".join(ops.map(func(o): return o["t"]))
 			elif sel.has("op"):
 				for o in q["opz"]:
 					if o["k"] == sel["op"]:
@@ -672,13 +772,13 @@ func _comandi(q, r: Rect2) -> void:
 					if ops.size() > 1:
 						l.append([o["t"].to_upper(), func(): sel["op"] = k, "rosso" if sel.get("op", "") == k else ""])
 				else:
-					l.append([o["t"].to_upper(), func(): _manda([k]), "rosso"])
+					l.append([o.get("br", o["t"]).to_upper(), func(): _manda([k]), "rosso"])
 			if ops.any(func(o): return o.has("b")) and (ops.size() == 1 or sel.has("op")):
 				v.testo("Tocca un giocatore evidenziato in rosso", Rect2(r.position.x, r.end.y - 150, r.size.x, 70), 24, v.ORO, v.fb, HORIZONTAL_ALIGNMENT_CENTER, true)
 			l.append(["ANNULLA", func(): sel = {}, "chiaro"])
 		else:
 			for o in q["opz"]:
-				if o["k"] == "fine" or o.has("c") or o.has("costo"):
+				if o["k"] == "fine" or o.has("c") or o.has("costo") or o.has("tr") or o.get("img", "").begins_with("i_"):
 					continue
 				var k: String = o["k"]
 				if o.has("b"):
@@ -827,8 +927,8 @@ func _fine() -> void:
 		var vv: bool = p in S["vincono"]
 		if vv:
 			v.scatola(r.grow(10), v.ORO, v.ORO, 0, 18, 24)
-		v.carta(r, "r_" + g["ruolo"], Color.WHITE if vv else Color(.62, .58, .55))
-		v.draw_texture_rect(v.T("f_" + g["pers"]), Rect2(r.position.x + cw / 2 - 48, r.end.y - 40, 96, 96), false)
+		v.carta(r, "r_" + M.ruolo_visto(p), Color.WHITE if vv else Color(.62, .58, .55))
+		v.draw_texture_rect(v.T("f_" + ("l_" if g["leg"] else "") + g["pers"]), Rect2(r.position.x + cw / 2 - 48, r.end.y - 40, 96, 96), false)
 		v.riga(g["nome"], r.position.x - 6, r.end.y + 78, cw + 12, 31, v.ORO if vv else v.CREMA, v.ft, 1)
 		v.riga(Dati.pers(g["pers"])["n"], r.position.x - 6, r.end.y + 108, cw + 12, 21, Color(v.CREMA, .8), v.fb, 1)
 		var st: Dictionary = S["stat"][p]

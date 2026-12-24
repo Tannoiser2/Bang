@@ -1,7 +1,7 @@
 class_name Motore
 extends RefCounted
 ## Regole di BANG! e delle espansioni Dodge City, Mezzogiorno di fuoco, Per un pugno di carte, Wild West Show,
-## Gold Rush, La valle delle ombre e carte promo.
+## Gold Rush (con i pistoleri ombra), La valle delle ombre, Armed & Dangerous, La grande rapina al treno, Leggende e promo.
 ##
 ## Le regole scorrono come un racconto: quando serve una decisione si aspetta la risposta (await chiedi).
 ## Ogni risposta finisce in «storico»: seme iniziale + risposte bastano a ricostruire la partita, quindi
@@ -13,7 +13,7 @@ signal proseguito      # il tavolo ha finito di mostrare la scena
 signal mai             # non arriva mai: qui si fermano le regole a partita finita
 signal cambiato
 
-const VERSIONE := 1
+const VERSIONE := 2
 
 var S := {}
 var par := {}          # giocatori, opzioni e seme con cui è cominciata
@@ -45,7 +45,7 @@ func nuova(giocatori: Array, opz: Dictionary, seme := 0, prep := {}) -> void:
 	var pp := []
 	for k in Dati.J["pers"]:
 		var e: String = Dati.J["pers"][k]["e"]
-		if (e == "base" or e in exp) and (k != "yto" or "gold" in exp):
+		if (e == "base" or (e in exp and not "leggende" in exp)) and (k != "yto" or "gold" in exp):
 			pp.append(k)
 	mescola(pp)
 	if prep.has("pers"):
@@ -55,17 +55,29 @@ func nuova(giocatori: Array, opz: Dictionary, seme := 0, prep := {}) -> void:
 	for i in n:
 		g.append({"nome": giocatori[i]["nome"], "uid": giocatori[i].get("uid", ""), "slot": int(giocatori[i].get("slot", -1)), "bot": bool(giocatori[i].get("bot", false)),
 			"ruolo": ruoli[i], "scoperto": ruoli[i] == "sceriffo" or n == 3, "pers": prep["pers"][i] if prep.has("pers") else pp.pop_back(), "pers2": "", "copia": "", "extra": [],
-			"vita": 0, "max": 0, "mano": [], "gioco": [], "nuove": [], "equip": [], "pep": 0, "vivo": true, "fant": false, "ombra": false, "salta": false})
+			"vita": 0, "max": 0, "mano": [], "gioco": [], "nuove": [], "equip": [], "pep": 0, "vivo": true, "fant": false, "ombra": false, "salta": false,
+			"car": 0, "fama": 5 if "leggende" in exp else 0, "leg": false, "lato": ""})
 	S = {"n": n, "g": g, "ordine": range(n), "esp": exp.duplicate(), "tre": n == 3, "mazzo": mazzo, "scarti": [], "turno": -1, "fase": "ruoli", "giro": 0,
 		"evento": "", "pila": [], "wws": "", "pilaw": [], "chi_wws": -1, "eqm": [], "eqf": [], "eqs": [], "seme": "", "legge": -1, "corsa": false, "primo_morto": -1, "tornato": false,
 		"capo": 0, "capo_turni": 0, "t": {}, "dom": vuoto(n, null), "qid": 0, "scena": {"k": "", "id": 0}, "log": [], "banco": [], "vince": "", "vincono": [], "motivo": "",
-		"sosp": vuoto(n, 0.0), "ost": [], "ultima": "", "stat": []}
+		"sosp": vuoto(n, 0.0), "ost": [], "ultima": "", "stat": [],
+		"car": {}, "tr": {}, "imp": [], "impm": [], "imps": [], "zitto": -1, "carta_colpo": -1}
 	for i in n:
 		S["ost"].append(vuoto(n, 0.0))
 		S["stat"].append({"colpi": 0, "danni": 0, "uccisi": 0, "birre": 0})
 		if ruoli[i] == ("vice" if n == 3 else "sceriffo"):
 			S["capo"] = i
 	_prepara_eventi(exp)
+	if "rapina" in exp:
+		var vv := []
+		for i in Dati.MAZZO.size():
+			if Dati.MAZZO[i][3] == "vagoni":
+				vv.append(i)
+		S["tr"] = {"mz": mescola(vv), "vag": [], "st": [], "pos": 0, "loco": ["ironhorse", "leland"][rng.randi_range(0, 1)]}
+		_nuovo_treno()
+	if "leggende" in exp:
+		S["impm"] = mescola(Dati.J["imp"].keys())
+		S["imp"] = [{"k": S["impm"].pop_back(), "s": {}}]
 	for i in n:
 		if "promo" in exp and "noon" in exp and not pp.is_empty() and not prep.has("pers"):
 			g[i]["pers2"] = pp.pop_back()
@@ -203,14 +215,20 @@ func gold() -> bool:
 
 ## abilita' attive di un giocatore
 func ab(p: int, k: String) -> bool:
-	if p < 0 or not dentro(p) or evento("sbornia"):
+	if p < 0 or not dentro(p) or evento("sbornia") or S["zitto"] == p:
 		return false
 	var g: Dictionary = S["g"][p]
+	if g["leg"] and not (k in ["sid", "willy", "paul", "lucky", "sam"]):
+		return false
 	return g["pers"] == k or (g["pers"] == "vera" and g["copia"] == k) or k in g["extra"]
+
+## abilita' leggendaria (Leggende)
+func le(p: int, k: String) -> bool:
+	return p >= 0 and S["g"][p]["leg"] and S["g"][p]["pers"] == k and dentro(p) and not evento("sbornia") and S["zitto"] != p
 
 ## le carte davanti a p hanno effetto?
 func eff(p: int) -> bool:
-	if evento("lazo"):
+	if evento("lazo") or S["zitto"] == p:
 		return false
 	var t: int = S["turno"]
 	return not (t >= 0 and t != p and ab(t, "belle"))
@@ -247,6 +265,8 @@ func portata(p: int) -> int:
 func dist(a: int, b: int) -> int:
 	if a == b:
 		return 0
+	if (a == S["turno"] and S["t"].get("camp", false)) or le(a, "rose"):
+		return 1
 	var d := 1
 	var agguato := evento("agguato")
 	if not agguato:
@@ -263,6 +283,12 @@ func dist(a: int, b: int) -> int:
 	if ha(b, "mustang"):
 		d += 1
 	if ha(b, "riparo"):
+		d += 1
+	if ha(a, "vpanorama"):
+		d -= 1
+	if ha(b, "vpanorama"):
+		d += 1
+	if ha(a, "vlegname"):
 		d += 1
 	if not agguato:
 		if ab(a, "rose"):
@@ -301,7 +327,14 @@ func pesca(p: int, n: int) -> Array:
 		l.append(c)
 	return l
 
+func vagone(c: int) -> bool:
+	return c >= 0 and Dati.MAZZO[c][3] == "vagoni"
+
 func scarta(c: int) -> void:
+	if vagone(c):                      # i Vagoni tornano in fondo al loro mazzo
+		if not (c in S["tr"]["mz"]):
+			S["tr"]["mz"].push_front(c)
+		return
 	if c >= 0 and not (c in S["scarti"]):
 		S["scarti"].append(c)
 
@@ -311,6 +344,8 @@ func togli(p: int, c: int) -> void:
 	S["g"][p]["nuove"].erase(c)
 
 func butta(p: int, c: int) -> void:
+	if p == S["turno"] and S["t"].has("fatti") and Dati.J["armi"].has(Dati.tipo(c)):
+		S["t"]["fatti"]["cinquanta"] = true
 	togli(p, c)
 	scarta(c)
 
@@ -320,18 +355,42 @@ func riprendi_carta(p: int, c: int) -> void:
 		S["scarti"].erase(c)
 		S["g"][p]["mano"].append(c)
 
-func suzy() -> void:
+## rimette in ordine: i Vagoni non stanno mai in mano, le cariche delle carte uscite dal gioco tornano nella riserva
+func sistema() -> void:
+	var qui := {}
 	for p in S["n"]:
+		var g: Dictionary = S["g"][p]
+		for c in g["mano"].duplicate():
+			if vagone(c):
+				g["mano"].erase(c)
+				g["gioco"].append(c)
+		for c in g["gioco"]:
+			qui[c] = true
+	for c in S["car"].keys():
+		if not qui.has(c):
+			S["car"].erase(c)
+
+func suzy() -> void:
+	sistema()
+	for p in S["n"]:
+		if le(p, "suzy") and S["g"][p]["mano"].size() < 2 and carne(p) and S["fase"] != "ruoli":
+			pesca(p, 2 - S["g"][p]["mano"].size())
 		if ab(p, "suzy") and S["g"][p]["mano"].is_empty() and carne(p) and S["fase"] != "ruoli":
 			if not pesca(p, 1).is_empty():
 				dico("Suzy Lafayette (%s) resta senza carte e ne pesca una." % nome(p))
 
 ## se a un fantasma viene tolta la carta Fantasma, esce di nuovo
 func fantasmi() -> void:
+	sistema()
 	for p in S["n"]:
 		var g: Dictionary = S["g"][p]
-		if g["fant"] and in_campo(p, "fantasma") < 0:
+		var vf := in_campo(p, "vfantasma")
+		if vf >= 0 and g["ruolo"] == "sceriffo":       # lo Sceriffo non puo' tenerlo
+			togli(p, vf)
+			await _metti_vagone(p, vf)
+		if g["fant"] and in_campo(p, "fantasma") < 0 and in_campo(p, "vfantasma") < 0:
 			g["fant"] = false
+			g["scoperto"] = true
 			dico("%s perde il Fantasma ed esce di nuovo dal gioco." % nome(p))
 			_svuota(p)
 			await controlla_fine(-1, -1)
@@ -460,7 +519,9 @@ func _partita(prep: Dictionary, pp: Array) -> void:
 		g["max"] = int(Dati.pers(g["pers"])["v"]) + (1 if g["ruolo"] == "sceriffo" else 0)
 		g["vita"] = g["max"]
 		if not prep.has("mani"):
-			pesca(i, 5 if g["pers"] == "spencer" else g["max"])
+			pesca(i, 4 if leggende() else (5 if g["pers"] == "spencer" else g["max"]))
+		if g["pers"] == "ringo":
+			g["car"] = 4
 	S["fase"] = "gioco"
 	dico("Comincia la partita: %s apre il primo turno." % nome(S["capo"]))
 	var p: int = S["capo"]
@@ -558,13 +619,16 @@ func _entra(k: String) -> void:
 					await chiedi_molti(dd)
 
 # ------------------------------------------------------------------ un turno
+func _t_nuovo() -> Dictionary:
+	return {"bang": 0, "giocate": 0, "extra": 0, "ab": {}, "fatti": {}, "tipi": [], "colpiti": {}, "camp": false}
+
 func turno_di(p: int) -> void:
 	S["turno"] = p
 	S["fase"] = "inizio"
 	S["seme"] = ""
 	S["legge"] = -1
 	S["ultima"] = ""
-	S["t"] = {"bang": 0, "giocate": 0, "extra": 0, "ab": {}}
+	S["t"] = _t_nuovo()
 	for q in S["n"]:
 		S["g"][q]["nuove"] = []
 	if not dentro(S["capo"]):
@@ -589,6 +653,20 @@ func turno_di(p: int) -> void:
 		elif evento("fantasmi"):
 			g["ombra"] = true
 			await mostra("torna", {"p": p, "t": "Città fantasma: %s torna come fantasma" % nome(p)}, 2.2)
+		elif ombre():
+			g["ombra"] = true
+			if g["ruolo"] == "rinnegato":
+				var l := 0
+				var f := 0
+				for q in S["n"]:
+					if q != p and S["g"][q]["scoperto"]:
+						if S["g"][q]["ruolo"] in ["sceriffo", "vice"]:
+							l += 1
+						elif S["g"][q]["ruolo"] == "fuorilegge":
+							f += 1
+				g["lato"] = "vice" if l > f else "fuorilegge"
+				dico("%s, Rinnegato ombra, sta con %s." % [nome(p), "la Legge" if l > f else "i Fuorilegge"])
+			await mostra("torna", {"p": p, "img": "r_" + ruolo_visto(p), "t": "%s torna come pistolero ombra" % nome(p)}, 2.2)
 		else:
 			return
 	if g["salta"]:
@@ -596,7 +674,12 @@ func turno_di(p: int) -> void:
 		dico("%s salta il turno (Lady Rosa del Texas)." % nome(p))
 		await mostra("testo", {"p": p, "t": "%s salta il turno" % nome(p)})
 		return
+	if p == S["capo"] and treno():
+		await _treno_avanza(p)
+		if not dentro(p):
+			return
 	var ancora := true
+	var espresso := true
 	var vendetta := true
 	var bell := true
 	while ancora:
@@ -614,10 +697,25 @@ func turno_di(p: int) -> void:
 		if not dentro(p):
 			break
 		S["fase"] = "scarta"
-		if gioca:
+		if gioca and not S["t"].get("espresso", false):
 			await _fase_scarta(p)
 		if not dentro(p):
 			break
+		if ab(p, "jimmy"):
+			pesca(p, 1)
+			dico("Jimmy Texas (%s) pesca 1 carta a fine turno." % nome(p))
+		if ha(p, "cassaforte"):
+			pesca(p, 1)
+			dico("%s pesca 1 carta dalla Cassaforte." % nome(p))
+		if leggende():
+			await _fine_imprese(p)
+			if not dentro(p):
+				break
+		if S["t"].get("espresso", false) and espresso:
+			espresso = false
+			vendetta = false
+			bell = false
+			ancora = true
 		if S["t"].get("corsaoro", false):
 			ancora = true
 		if gioca and not ancora and vendetta and evento("vendetta"):
@@ -630,7 +728,7 @@ func turno_di(p: int) -> void:
 			ancora = c >= 0 and seme(c) in ["C", "Q"]
 		if ancora:
 			dico("%s gioca un altro turno!" % nome(p))
-			S["t"] = {"bang": 0, "giocate": 0, "extra": 0, "ab": {}}
+			S["t"] = _t_nuovo()
 			S["seme"] = ""
 			S["legge"] = -1
 			g["nuove"] = []
@@ -643,6 +741,7 @@ func _torna(p: int, v: int, carte: int) -> void:
 	var g: Dictionary = S["g"][p]
 	g["vivo"] = true
 	g["vita"] = v
+	g["lato"] = ""
 	dico("%s torna in gioco con %d punti vita." % [nome(p), v])
 	pesca(p, carte)
 
@@ -739,7 +838,35 @@ func _inizio(p: int) -> bool:
 					dico("La Dinamite passa a %s." % nome(q))
 					await mostra("passa", {"p": p, "a": q, "c": c, "t": "La Dinamite passa a %s" % nome(q)})
 					break
+	c = in_campo(p, "bomba")
+	if c >= 0 and eff(p):
+		var x := await estrai(p, "Bomba", func(x): return seme(x) in ["C", "Q"], "c%03d" % c)
+		if x >= 0 and seme(x) in ["C", "Q"]:
+			var l := da_qui(p, false).filter(func(q): return in_campo(q, "bomba") < 0)
+			if not l.is_empty():
+				var q := await _chi(p, l, "Bomba", "A chi passi la Bomba?", Dati.img(c))
+				togli(p, c)
+				S["g"][q]["gioco"].append(c)
+				_ostile(p, q, .8)
+				dico("%s passa la Bomba a %s." % [nome(p), nome(q)])
+				await mostra("passa", {"p": p, "a": q, "c": c, "t": "La Bomba passa a %s" % nome(q)})
+		else:
+			await _bomba(p, c, 2)
+			if not dentro(p):
+				return false
 	c = in_campo(p, "prigione")
+	if c >= 0 and eff(p) and leggende() and carne(p):
+		var cc: Array = g["mano"].filter(func(x): return seme(x) == "C")
+		if not cc.is_empty():
+			var o := _opz_carte(cc)
+			o.append({"k": "no", "t": "«Estraggo!»", "sola": true})
+			var r := await chiedi(p, "evade", "Prigione", "Vuoi scartare una carta di Cuori per uscire subito?", o, 1, 1, Dati.img(c))
+			if r[0] != "no":
+				butta(p, int(r[0].substr(1)))
+				butta(p, c)
+				c = -1
+				dico("%s scarta una carta di Cuori ed esce di Prigione." % nome(p))
+				suzy()
 	if c >= 0 and eff(p):
 		var x := await estrai(p, "Prigione", func(x): return seme(x) == "C", "c%03d" % c)
 		butta(p, c)
@@ -753,6 +880,28 @@ func _inizio(p: int) -> bool:
 		var x := await estrai(p, "Serpente a sonagli", func(x): return seme(x) != "P", "c%03d" % c)
 		if x >= 0 and seme(x) == "P":
 			await danno(p, 1, -1)
+	c = in_campo(p, "vristorante")
+	if c >= 0 and eff(p) and carne(p) and g["vita"] < g["max"]:
+		var x := await estrai(p, "Vagone ristorante", func(x): return seme(x) == "C", "c%03d" % c)
+		if x >= 0 and seme(x) == "C":
+			await cura(p, 1)
+	c = in_campo(p, "mappa")
+	if dentro(p) and c >= 0 and eff(p):
+		var l := []
+		for i in 2:
+			var x := cima()
+			if x >= 0:
+				l.append(x)
+		if not l.is_empty():
+			var o := _opz_img(l)
+			o.append({"k": "no", "t": "Le lascio lì"})
+			var r := await chiedi(p, "mappa", "Mappa", "Sono le prime carte del mazzo, la prima a sinistra. Vuoi scartarne una?", o, 1, 1, Dati.img(c))
+			if r[0] != "no":
+				l.erase(int(r[0].substr(1)))
+				scarta(int(r[0].substr(1)))
+				dico("%s guarda la Mappa e scarta una carta." % nome(p))
+			for i in range(l.size() - 1, -1, -1):
+				S["mazzo"].append(l[i])
 	return dentro(p)
 
 # ------------------------------------------------------------------ fase 1: pescare
@@ -798,7 +947,7 @@ func _fase_pesca(p: int) -> void:
 		await _dopo_pesca(p, -1)
 		return
 	var n := 2
-	if g["ombra"]:
+	if g["ombra"] and evento("fantasmi"):
 		n = 3
 	if ab(p, "pete"):
 		n = 3
@@ -806,6 +955,56 @@ func _fase_pesca(p: int) -> void:
 		n = 1 + max(0, g["max"] - g["vita"])
 	if evento("sete"):
 		n -= 1
+	if n > 0 and leggende() and _impresa_utile(p, "oregon"):
+		var r := await chiedi(p, "oregon", "La pista dell'Oregon", "Vuoi rinunciare alla prima carta per l'Impresa?", [{"k": "si", "t": "Rinuncio"}, {"k": "no", "t": "Pesco tutto"}], 1, 1, "i_oregon")
+		if r[0] == "si":
+			n -= 1
+			S["t"]["fatti"]["oregon"] = true
+	if le(p, "kit") and n > 0:
+		var l := pesca(p, n + 1)
+		var tt := da_qui(p, false)
+		if not l.is_empty() and not tt.is_empty():
+			var o := _opz_carte(l)
+			o.append({"k": "no", "t": "Le tengo tutte", "sola": true})
+			var r := await chiedi(p, "regalo", "Kit Carlson", "Vuoi dare una di queste carte a un altro giocatore?", o, 1, 1, "l_kit")
+			if r[0] != "no":
+				var q := await _chi(p, tt, "Kit Carlson", "A chi la dai?", "l_kit", true)
+				togli(p, int(r[0].substr(1)))
+				S["g"][q]["mano"].append(int(r[0].substr(1)))
+				dico("%s regala una carta a %s." % [nome(p), nome(q)])
+		await _dopo_pesca(p, -1)
+		return
+	if le(p, "jack") and n > 0:
+		var l := []
+		var tot := 0
+		while tot <= 21:
+			var c := cima()
+			if c < 0:
+				break
+			l.append(c)
+			tot += min(10, Dati.valore(c)) if Dati.MAZZO[c][1] != "A" else 11
+		g["mano"].append_array(l)
+		dico("Black Jack (%s) scopre carte fino a %d e le pesca tutte: %d." % [nome(p), tot, l.size()])
+		await mostra("carte", {"p": p, "l": l, "t": "Black Jack arriva a %d" % tot}, 2.8)
+		await _dopo_pesca(p, -1)
+		return
+	if le(p, "pedro") and not S["scarti"].is_empty():
+		var c: int = S["scarti"].pop_back()
+		g["mano"].append(c)
+		dico("%s prende %s dagli scarti." % [nome(p), Dati.nome(Dati.tipo(c))])
+	if le(p, "jesse") and n > 0:
+		var l := da_qui(p, false).filter(func(q): return not S["g"][q]["mano"].is_empty())
+		if not l.is_empty():
+			var q := await _chi(p, l, "Jesse Jones", "Di chi guardi la mano?", "l_jesse")
+			var r := await chiedi(p, "emporio", "Jesse Jones", "La mano di %s: scegli una carta da prendere." % nome(q), _opz_img(S["g"][q]["mano"]), 1, 1, "l_jesse")
+			var c := int(r[0].substr(1))
+			togli(q, c)
+			g["mano"].append(c)
+			n -= 1
+			_ostile(p, q, .4)
+			_rimborso(p, q, c)
+			dico("%s guarda la mano di %s e prende una carta." % [nome(p), nome(q)])
+			await mostra("ruba", {"p": p, "a": q, "t": "%s pesca dalla mano di %s" % [nome(p), nome(q)]})
 	var salti := 0
 	if ab(p, "evelyn") and n > 0:
 		var tt := a_tiro(p)
@@ -862,6 +1061,7 @@ func _fase_pesca(p: int) -> void:
 						togli(q, c)
 						if q != p:
 							_ostile(p, q, .7)
+							_rimborso(p, q, c)
 				g["mano"].append(c)
 				dico("%s prende %s in gioco invece di pescare." % [nome(p), Dati.nome(Dati.tipo(c))])
 				await mostra("ruba", {"p": p, "c": c, "t": "%s prende %s" % [nome(p), Dati.nome(Dati.tipo(c))]})
@@ -919,6 +1119,7 @@ func _fase_pesca(p: int) -> void:
 					g["mano"].append(c)
 					fatte = 1
 					_ostile(p, q, .4)
+					_rimborso(p, q, c)
 					dico("%s pesca la prima carta dalla mano di %s." % [nome(p), nome(q)])
 					await mostra("ruba", {"p": p, "a": q, "t": "%s pesca dalla mano di %s" % [nome(p), nome(q)]})
 	while fatte < n:
@@ -1000,6 +1201,8 @@ func limite(p: int) -> int:
 		l = max(l, 10)
 	if eq(p, "cinturone"):
 		l = max(l, 8)
+	if leggende() and l == 1:
+		l = 2
 	return l
 
 func _fase_scarta(p: int) -> void:
@@ -1023,7 +1226,11 @@ func _fase_scarta(p: int) -> void:
 	for q in da_qui(p, false):
 		if ab(q, "gary") and g["vivo"]:
 			gary = q
+	if not l.is_empty() and g["vivo"]:
+		S["t"]["fatti"]["cartainpiu"] = true
 	for c in l:
+		if Dati.J["armi"].has(Dati.tipo(c)):
+			S["t"]["fatti"]["cinquanta"] = true
 		togli(p, c)
 		if gary >= 0:
 			S["g"][gary]["mano"].append(c)
@@ -1033,27 +1240,51 @@ func _fase_scarta(p: int) -> void:
 			scarta(c)
 	dico("%s scarta %d cart%s in eccesso%s." % [nome(p), l.size(), "a" if l.size() == 1 else "e", " (le prende Gary Looter)" if gary >= 0 else ""])
 	suzy()
+	if armed() and g["vivo"]:
+		await carica(p, l.size(), "Una carica per ogni carta scartata")
 
 # ================================================================== estrarre, danni, cure
 ## «Estrai!»: scopre la prima carta del mazzo (Lucky Duke e Ferro di cavallo ne scoprono di piu').
 func estrai(p: int, perche: String, buona: Callable, img := "") -> int:
-	var n := 1 + (1 if ab(p, "lucky") else 0) + (1 if eq(p, "ferro") else 0)
-	var l := []
-	for i in n:
-		var c := cima()
-		if c >= 0:
-			l.append(c)
-	if l.is_empty():
-		return -1
-	var scelta: int = l[0]
-	if l.size() > 1:
-		var r := await chiedi(p, "estrai", perche, "Hai scoperto più carte: scegli quella che conta.", _opz_img(l), 1, 1, img)
-		scelta = int(r[0].substr(1))
-	for c in l:
-		scarta(c)
-	var ok: bool = buona.call(scelta)
-	dico("%s estrae per %s: %s di %s." % [nome(p), perche, Dati.MAZZO[scelta][1], Dati.SEMI[seme(scelta)]])
-	await mostra("estrai", {"p": p, "l": l, "c": scelta, "ok": ok, "per": img, "t": "%s: %s estrae" % [perche, nome(p)]}, 2.1)
+	var scelta := -1
+	while true:
+		var n := 1 + (1 if ab(p, "lucky") else 0) + (1 if eq(p, "ferro") else 0)
+		var l := []
+		for i in n:
+			var c := cima()
+			if c >= 0:
+				l.append(c)
+		if l.is_empty():
+			return -1
+		scelta = l[0]
+		if l.size() > 1:
+			var r := await chiedi(p, "estrai", perche, "Hai scoperto più carte: scegli quella che conta.", _opz_img(l), 1, 1, img)
+			scelta = int(r[0].substr(1))
+		for c in l:
+			scarta(c)
+		if S["t"].has("fatti"):
+			S["t"]["fatti"]["yoomat"] = true
+		var ok: bool = buona.call(scelta)
+		dico("%s estrae per %s: %s di %s." % [nome(p), perche, Dati.MAZZO[scelta][1], Dati.SEMI[seme(scelta)]])
+		await mostra("estrai", {"p": p, "l": l, "c": scelta, "ok": ok, "per": img, "t": "%s: %s estrae" % [perche, nome(p)]}, 2.1)
+		# Rotolacampo: qualcuno la fa ripetere?
+		var ripeti := false
+		if armed():
+			for q in da_qui(S["turno"] if S["turno"] >= 0 else p):
+				var rc := in_campo(q, "rotolacampo")
+				if rc >= 0 and eff(q) and int(S["car"].get(rc, 0)) >= 1:
+					var d := {q: {"tipo": "rotola", "tit": "Rotolacampo", "t": "%s ha estratto %s di %s per %s: %s. Paghi 1 carica per far ripetere?" % [nome(p), Dati.MAZZO[scelta][1], Dati.SEMI[seme(scelta)], perche, "gli va bene" if ok else "gli va male"],
+						"opz": [{"k": "si", "t": "Falla ripetere"}, {"k": "no", "t": "Va bene così", "sola": true}], "min": 1, "max": 1, "img": Dati.img(rc), "chi": p, "ok": ok}}
+					var r := await chiedi_molti(d)
+					if r[q][0] == "si":
+						usa_carica(q, rc, 1)
+						dico("%s usa il Rotolacampo: %s estrae di nuovo." % [nome(q), nome(p)])
+						ripeti = true
+						break
+		if not ripeti:
+			break
+	if le(p, "lucky") and S["turno"] == p:
+		riprendi_carta(p, scelta)
 	for q in S["n"]:
 		if ab(q, "john") and S["g"][q]["mano"].size() < 6:
 			riprendi_carta(q, scelta)
@@ -1068,6 +1299,8 @@ func cura(p: int, n: int) -> void:
 	if v <= 0:
 		return
 	g["vita"] += v
+	if S["turno"] == p and S["t"].has("ab"):
+		S["t"]["ab"]["curato"] = 1
 	dico("%s recupera %d punt%s vita." % [nome(p), v, "o" if v == 1 else "i"])
 	await mostra("cura", {"p": p, "n": v, "t": "%s recupera %d punt%s vita" % [nome(p), v, "o" if v == 1 else "i"]}, 1.1)
 
@@ -1082,14 +1315,14 @@ func _ostile(a: int, b: int, q: float) -> void:
 		S["sosp"][a] += clamp(-S["sosp"][b], -1.0, 1.0) * q * .45
 	S["sosp"][a] = clamp(S["sosp"][a], -5.0, 5.0)
 
-func danno(p: int, n: int, da: int) -> void:
+func danno(p: int, n: int, da: int, secco := false) -> void:
 	var g: Dictionary = S["g"][p]
 	if not carne(p):
 		return
 	# Salvo!
 	var salvatore := -1
 	for q in da_qui(p, false):
-		if n <= 0:
+		if n <= 0 or secco:
 			break
 		var o := []
 		for c in S["g"][q]["mano"]:
@@ -1162,6 +1395,16 @@ func danno(p: int, n: int, da: int) -> void:
 			return
 		if ab(p, "bart"):
 			pesca(p, n)
+		if le(p, "bart"):
+			pesca(p, 2 * n)
+		if le(p, "gringo") and da >= 0 and da != p:
+			var m: Array = S["g"][da]["mano"]
+			if not m.is_empty():
+				var c: int = m[rng.randi_range(0, m.size() - 1)]
+				togli(da, c)
+				g["mano"].append(c)
+			if S["carta_colpo"] >= 0:
+				riprendi_carta(p, S["carta_colpo"])
 		if ab(p, "gringo") and da >= 0 and da != p:
 			for i in n:
 				var m: Array = S["g"][da]["mano"]
@@ -1174,6 +1417,10 @@ func danno(p: int, n: int, da: int) -> void:
 		if eq(p, "talismano"):
 			g["pep"] += n
 		suzy()
+		if da >= 0 and da != p and ab(p, "julie") and dentro(da):
+			var x := await estrai(p, "Julie Cutter", func(x): return seme(x) in ["C", "Q"], "p_julie")
+			if x >= 0 and seme(x) in ["C", "Q"]:
+				await colpo(p, da, {"nome": "Julie Cutter", "img": "p_julie"})
 	if salvatore >= 0 and dentro(p) and dentro(salvatore):
 		var dalla := false
 		if not g["mano"].is_empty():
@@ -1209,6 +1456,22 @@ func _birra_bevuta(chi: int) -> void:
 
 func elimina(p: int, da: int) -> void:
 	var g: Dictionary = S["g"][p]
+	if le(p, "sam"):
+		g["leg"] = false
+		g["fama"] = 0
+		g["vita"] = min(4, g["max"])
+		dico("Vulture Sam (%s) non muore: torna sul lato normale con %d punti vita." % [nome(p), g["vita"]])
+		await mostra("torna", {"p": p, "img": "p_sam", "t": "Vulture Sam si rialza!"}, 2.4)
+		return
+	if in_campo(p, "vfantasma") >= 0:
+		g["vivo"] = false
+		g["fant"] = true
+		g["vita"] = 0
+		g["car"] = 0
+		dico("%s dovrebbe uscire, ma il Vagone fantasma lo tiene in gioco." % nome(p))
+		await mostra("torna", {"p": p, "c": in_campo(p, "vfantasma"), "t": "%s resta in gioco come fantasma" % nome(p)}, 2.6)
+		await controlla_fine(-1, -1)
+		return
 	g["vivo"] = false
 	g["ombra"] = false
 	g["vita"] = 0
@@ -1233,7 +1496,10 @@ func elimina(p: int, da: int) -> void:
 		if not l.is_empty():
 			dico("Vulture Sam (%s) prende le %d carte di %s." % [nome(sam), l.size(), nome(p)])
 	_svuota(p)
-	g["pep"] = 0
+	if not ombre():
+		g["pep"] = 0
+	g["car"] = 0
+	sistema()
 	await controlla_fine(p, da)
 	for q in da_qui(p, false):
 		if ab(q, "greg"):
@@ -1291,6 +1557,10 @@ func _con_ruolo(r: Array) -> Array:
 
 func _fine(chi: String, l: Array, perche: String) -> void:
 	S["vince"] = chi
+	if chi in ["legge", "fuorilegge"]:        # il Rinnegato ombra vince con la parte in cui sta
+		for p in S["n"]:
+			if not S["g"][p]["vivo"] and S["g"][p]["lato"] == ("vice" if chi == "legge" else "fuorilegge") and not (p in l):
+				l.append(p)
 	S["vincono"] = l
 	S["motivo"] = perche
 	S["fase"] = "fine"
@@ -1310,37 +1580,51 @@ func _fine(chi: String, l: Array, perche: String) -> void:
 func _mancati(p: int, bang := true) -> Array:
 	var o := []
 	var g: Dictionary = S["g"][p]
+	var coda := ha(p, "vcoda")
 	for c in g["mano"]:
 		var t := Dati.tipo(c)
 		var ok := false
-		if t in ["mancato", "schivata", "ritorno"]:
+		if t in ["mancato", "schivata", "ritorno", "giulatesta", "scansato", "cactus"]:
 			ok = not (t == "mancato" and ab(p, "spencer"))
 		if t == "bang" and (ab(p, "janet") or evento("resa")):
 			ok = true
-		if ab(p, "elena"):
+		if ab(p, "elena") or le(p, "janet") or (coda and Dati.bordo(t) == "b"):
 			ok = true
 		if ok:
 			o.append({"k": "c%d" % c, "t": Dati.nome(t), "c": c})
 	if eff(p):
 		for c in g["gioco"]:
-			if Dati.tipo(c) in ["placca", "sombrero", "cappello", "bibbia"] and not (c in g["nuove"]):
-				o.append({"k": "c%d" % c, "t": Dati.nome(Dati.tipo(c)), "c": c})
+			var t := Dati.tipo(c)
+			if (t in ["placca", "sombrero", "cappello", "bibbia"] and not (c in g["nuove"])) or t == "vbagagli" or (t == "cassa" and int(S["car"].get(c, 0)) >= 2) or (coda and Dati.bordo(t) == "b" and not (t in ["vcoda", "vfantasma", "fantasma"])):
+				o.append({"k": "c%d" % c, "t": Dati.nome(t), "c": c})
 	return o
 
 func _usa_mancato(p: int, k: String, da: int, colpo_c: int, vero_bang: bool) -> void:
 	var c := int(k.substr(1))
 	var t := Dati.tipo(c)
 	var dalla_mano: bool = c in S["g"][p]["mano"]
-	butta(p, c)
+	if t == "cassa" and not dalla_mano:
+		usa_carica(p, c, 2)
+	else:
+		butta(p, c)
 	dico("%s annulla con %s." % [nome(p), Dati.nome(t)])
 	await mostra("mancato", {"p": p, "da": da, "c": c, "t": "Mancato!" if t != "bang" else "%s usa un BANG! come Mancato!" % nome(p)}, 1.5)
 	if t in ["schivata", "bibbia"]:
 		pesca(p, 1)
+	if t == "scansato" and colpo_c >= 0:
+		riprendi_carta(p, colpo_c)
+	if t == "giulatesta" and await _potenzia(p, c, 2, "la riprendi in mano"):
+		riprendi_carta(p, c)
+	if t == "cactus" and carne(p):
+		var x := await estrai(p, "Cactus", func(x): return seme(x) in ["C", "Q"], Dati.img(c))
+		if x >= 0 and seme(x) in ["C", "Q"]:
+			await cura(p, 1)
 	if dalla_mano:
 		_molly(p, 1)
 	if vero_bang and t == "mancato" and da >= 0 and ab(da, "emiliano"):
 		riprendi_carta(da, c)
 	suzy()
+	await fantasmi()
 	if t == "ritorno" and da >= 0 and dentro(da) and carne(da):
 		await colpo(p, da, {"nome": "Ritorno di fiamma"})
 
@@ -1349,9 +1633,15 @@ func immune(a: int, da: int, c: int) -> bool:
 	return c >= 0 and da != a and seme(c) == "Q" and (ab(a, "apache") or eq(a, "calumet"))
 
 ## carte marroni (non BANG!, non colpi): Fuga e Mick Defender possono evitarle
-func evita(a: int, da: int, c: int, t: String) -> bool:
+func evita(a: int, da: int, c: int, t: String, solo := false) -> bool:
 	if a == da:
 		return false
+	if t in ["indiani", "duello"] and ha(a, "vprigionieri"):
+		dico("%s è al sicuro nel Vagone prigione." % nome(a))
+		await mostra("testo", {"p": a, "c": in_campo(a, "vprigionieri"), "t": "%s è al sicuro nel Vagone prigione" % nome(a)})
+		return true
+	if await _ignora(a, da, c, solo):
+		return true
 	if immune(a, da, c):
 		dico("%s non fa effetto su %s (Quadri)." % [Dati.nome(t), nome(a)])
 		await mostra("testo", {"p": a, "t": "Le carte di Quadri non toccano %s" % nome(a)})
@@ -1376,6 +1666,20 @@ func evita(a: int, da: int, c: int, t: String) -> bool:
 	suzy()
 	return true
 
+## Ms. Abigail e Jourdonnais leggendario: carte marroni che non li toccano
+func _ignora(a: int, da: int, c: int, solo: bool) -> bool:
+	if c < 0 or da == a or da < 0:
+		return false
+	var figura: bool = Dati.MAZZO[c][1] in ["J", "Q", "K", "A"]
+	if solo and figura and ab(a, "abigail"):
+		dico("Ms. Abigail (%s) ignora la carta." % nome(a))
+		await mostra("testo", {"p": a, "img": "p_abigail", "t": "Ms. Abigail non fa una piega"})
+		return true
+	if le(a, "jourdonnais"):
+		var x := await estrai(a, "Jourdonnais", func(x): return Dati.MAZZO[x][1] in ["J", "Q", "K", "A"], "l_jourdonnais")
+		return x >= 0 and Dati.MAZZO[x][1] in ["J", "Q", "K", "A"]
+	return false
+
 ## Henry Block: chi gli tocca una carta e' bersaglio di un BANG!. Falso se il ladro non puo' continuare.
 func _henry(da: int, a: int) -> bool:
 	if ab(a, "henry") and da != a:
@@ -1388,6 +1692,54 @@ func _henry(da: int, a: int) -> bool:
 func colpo(da: int, a: int, o: Dictionary) -> bool:
 	if not dentro(a):
 		return false
+	var cc: int = o.get("carta", -1)
+	var vero: bool = o.get("bang", false)
+	if o.get("marrone", true) and not o.get("deviato", false) and await _ignora(a, da, cc, o.get("solo", vero)):
+		return false
+	if vero and cc >= 0 and not o.get("deviato", false) and ab(a, "evan"):
+		var l := da_qui(a, false).filter(func(q): return q != da and dist(a, q) <= 1)
+		var m: Array = S["g"][a]["mano"].filter(func(x): return seme(x) == seme(cc))
+		if not l.is_empty() and not m.is_empty():
+			var oo := _opz_carte(m)
+			oo.append({"k": "no", "t": "Lo affronto io", "sola": true})
+			var r := await chiedi(a, "devia", "Evan Babbit", "Vuoi scartare una carta di %s per deviare il BANG! su un altro?" % Dati.SEMI[seme(cc)], oo, 1, 1, Dati.img(cc))
+			if r[0] != "no":
+				var q := await _chi(a, l, "Evan Babbit", "Su chi lo devii?", "p_evan")
+				butta(a, int(r[0].substr(1)))
+				_ostile(a, q, .7)
+				dico("Evan Babbit (%s) devia il BANG! su %s." % [nome(a), nome(q)])
+				await mostra("bang", {"p": a, "a": q, "c": cc, "t": "Evan Babbit devia il colpo su %s" % nome(q)}, 1.5)
+				_molly(a, 1)
+				suzy()
+				o["deviato"] = true
+				return await colpo(da, q, o)
+	var piena: bool = S["g"][a]["vita"] == S["g"][a]["max"]
+	if o.get("big", false):
+		S["zitto"] = a
+	S["carta_colpo"] = cc
+	var preso := await _colpo(da, a, o)
+	S["zitto"] = -1
+	S["carta_colpo"] = -1
+	var mio: bool = da >= 0 and da == S["turno"]
+	if preso and mio and a != da:
+		S["t"]["colpiti"][a] = true
+		if S["t"]["colpiti"].size() >= 2:
+			S["t"]["fatti"]["banda"] = true
+		if vero and piena:
+			S["t"]["fatti"]["rapida"] = true
+	if vero and o.get("salvo", false) and da >= 0 and dentro(da):
+		if mio:
+			S["t"]["fatti"]["orgoglio"] = true
+		if ab(da, "mary"):
+			pesca(da, 1)
+			dico("Bloody Mary (%s) pesca 1 carta." % nome(da))
+		if o.get("buntline", false) and dentro(a) and not S["g"][a]["mano"].is_empty():
+			var r := await chiedi(a, "scarta", "Buntline Special", "Il colpo è annullato, ma devi scartare una carta dalla mano.", _opz_mano(a), 1, 1)
+			butta(a, int(r[0].substr(1)))
+			suzy()
+	return preso
+
+func _colpo(da: int, a: int, o: Dictionary) -> bool:
 	var c: int = o.get("carta", -1)
 	var bang: bool = o.get("bang", false)
 	if o.has("ostile"):
@@ -1437,6 +1789,7 @@ func colpo(da: int, a: int, o: Dictionary) -> bool:
 							await _usa_mancato(a, x, da, c, bang)
 		salvo = serve <= 0
 	if salvo:
+		o["salvo"] = true
 		dico("Colpo mancato: %s si salva." % nome(a))
 		if bang and ab(a, "emiliano"):
 			riprendi_carta(a, c)
@@ -1461,7 +1814,7 @@ func colpo(da: int, a: int, o: Dictionary) -> bool:
 func puo_bang(p: int) -> bool:
 	if evento("sermone"):
 		return false
-	var mx := 2 if evento("sparatoria") else 1
+	var mx: int = (2 if evento("sparatoria") else 1) + (1 if ha(p, "dragoon") else 0) + usato("bandoliera")
 	return S["t"]["bang"] < mx or ab(p, "willy") or ha(p, "volcanic")
 
 func usato(k: String) -> int:
@@ -1476,8 +1829,49 @@ func bersagli(p: int, t: String):
 	var altri := da_qui(p, false)
 	var l := []
 	match t:
-		"bang", "sventagliata":
-			l = a_tiro(p)
+		"bang", "sventagliata", "colporapido", "flintlock", "coltello":
+			for q in a_tiro(p):
+				if t == "bang" and ha(q, "vprivato") and S["g"][q]["mano"].is_empty():
+					continue
+				if t == "bang" and le(q, "paul") and g["mano"].size() < 2:
+					continue
+				l.append(q)
+		"squaw", "frusta", "rapinatreno":
+			for q in altri:
+				if not S["g"][q]["gioco"].is_empty():
+					l.append(q)
+		"grimaldello":
+			for q in altri:
+				if not S["g"][q]["mano"].is_empty():
+					l.append(q)
+		"freccia":
+			l = altri
+		"bomba":
+			if riserva() < 3:
+				return null
+			for q in altri:
+				if in_campo(q, "bomba") < 0:
+					l.append(q)
+		"scambio":
+			for q in altri:
+				if not _scambi(p, q).is_empty():
+					l.append(q)
+		"carovana", "ricarica", "prossima", "ricercatissimi", "tuttovapore":
+			return []
+		"ruggine":
+			for q in altri:
+				if S["g"][q]["car"] > 0 or S["g"][q]["gioco"].any(func(c): return S["car"].has(c)):
+					return []
+			return null
+		"serbatoio":
+			return [] if treno() and not S["tr"]["vag"].is_empty() else null
+		"saccosoldi":
+			if S["scarti"].is_empty():
+				return null
+			var x := Dati.tipo(S["scarti"][-1])
+			if Dati.bordo(x) != "m" or x == "saccosoldi" or (x in ["bang", "sventagliata", "coltello", "rapinatreno"] and not puo_bang(p)):
+				return null
+			return bersagli(p, x)
 		"panico":
 			for q in altri:
 				if dist(p, q) <= 1 and ncarte(q) > 0:
@@ -1512,7 +1906,7 @@ func bersagli(p: int, t: String):
 			return null
 		"birra":
 			return [] if carne(p) and g["vita"] < g["max"] and in_gioco().size() > 2 and not evento("reverendo") else null
-		"whisky", "borraccia", "ultimogiro":
+		"whisky", "borraccia", "ultimogiro", "goccetto":
 			return [] if carne(p) and g["vita"] < g["max"] else null
 		"saloon":
 			for q in da_qui(p):
@@ -1535,16 +1929,20 @@ func bersagli(p: int, t: String):
 			for q in S["n"]:
 				if not dentro(q):
 					l.append(q)
-		"mancato", "schivata", "ritorno", "salvo", "fuga", "mira":
+		"mancato", "schivata", "ritorno", "salvo", "fuga", "mira", "giulatesta", "scansato", "cactus":
 			return null
 		_:
+			if Dati.bordo(t) == "a" and riserva() < 3:
+				return null
 			return [] if in_campo(p, t) < 0 else null     # carte blu e verdi davanti a se'
 	return null if l.is_empty() else l
 
-## come sopra, ma giocando la carta dalla mano: le verdi si mettono davanti a se' e si usano dopo
+## come sopra, ma giocando la carta dalla mano: le verdi e le arancioni si mettono davanti a se' e si usano dopo
 func da_mano(p: int, t: String):
 	if Dati.bordo(t) == "v":
 		return [] if in_campo(p, t) < 0 else null
+	if Dati.bordo(t) == "a" and t != "bomba":
+		return [] if in_campo(p, t) < 0 and riserva() >= 3 else null
 	return bersagli(p, t)
 
 const CON_SCARTO := ["springfield", "ragtime", "rissa", "whisky", "tequila"]
@@ -1568,7 +1966,7 @@ func azioni(p: int) -> Array:
 			continue
 		var t := Dati.tipo(c)
 		var come_bang := t == "bang"
-		if not come_bang and ((t == "mancato" and ab(p, "janet")) or ab(p, "annie") or evento("resa") or ha(p, "lemat")):
+		if not come_bang and ((t == "mancato" and ab(p, "janet")) or ab(p, "annie") or evento("resa") or ha(p, "lemat") or le(p, "janet")):
 			come_bang = true
 		if come_bang:
 			veri.append(c)
@@ -1582,7 +1980,7 @@ func azioni(p: int) -> Array:
 			if ab(p, "ringer") and usato("ringer") == 0 and not evento("sermone"):
 				o.append(_voce("r%d" % c, "Usala come Gatling", null, {"c": c}))
 			continue
-		if t == "sventagliata" and not pb:
+		if t in ["sventagliata", "coltello", "rapinatreno"] and not pb:
 			continue
 		if evento("giudice") and Dati.bordo(t) != "m":
 			continue
@@ -1623,6 +2021,7 @@ func azioni(p: int) -> Array:
 					o.append(_voce("v%d" % c, "Usa", b, {"c": c}))
 	# abilita'
 	var ferito: bool = carne(p) and g["vita"] < g["max"]
+	_azioni_nuove(p, o, tiro, ferito)
 	if ab(p, "sid") and ferito and g["mano"].size() >= 2:
 		o.append(_voce("sid", "Scarta 2 carte: +1 punto vita", null, {"img": "p_sid"}))
 	if ab(p, "chuck") and carne(p) and g["vita"] > 1:
@@ -1724,7 +2123,7 @@ func _usi(p: int, e: String) -> Array:
 	return l
 
 func _fase_gioca(p: int) -> void:
-	while dentro(p) and not S["t"].get("corsaoro", false):
+	while dentro(p) and not S["t"].get("corsaoro", false) and not S["t"].get("espresso", false):
 		var o := azioni(p)
 		var r := await chiedi(p, "turno", "Tocca a te", "", o)
 		if r[0] == "fine":
@@ -1739,7 +2138,7 @@ func _scegli_bang(p: int, titolo: String, n: int, img := "", escluse := []) -> A
 		var t := Dati.tipo(c)
 		if c in escluse or (S["seme"] != "" and seme(c) != S["seme"]):
 			continue
-		if t == "bang" or (t == "mancato" and ab(p, "janet")) or ab(p, "annie") or evento("resa") or ha(p, "lemat"):
+		if t == "bang" or (t == "mancato" and ab(p, "janet")) or ab(p, "annie") or evento("resa") or ha(p, "lemat") or le(p, "janet"):
 			o.append({"k": "c%d" % c, "t": Dati.nome(t), "c": c})
 	if o.size() <= n:
 		return o.map(func(x): return int(x["k"].substr(1)))
@@ -1799,6 +2198,11 @@ func esegui(p: int, scelta: String) -> void:
 				dico("%s gioca una Birra per una pepita." % nome(p))
 				await mostra("gioca", {"p": p, "c": c, "t": "%s prende 1 pepita" % nome(p)}, 1.3)
 				await _birra_bevuta(p)
+		S["t"]["camp"] = false
+		if not (Dati.tipo(c) in S["t"]["tipi"]):
+			S["t"]["tipi"].append(Dati.tipo(c))
+		return
+	if await _esegui_nuove(p, k, ini, num, b):
 		return
 	if ini == "e" and num.substr(0, 1).is_valid_int():
 		await _compra(p, int(num.substr(0, 1)), num.split(":")[1] if ":" in num else "", b)
@@ -1891,6 +2295,7 @@ func esegui(p: int, scelta: String) -> void:
 					var x: int = m[rng.randi_range(0, m.size() - 1)]
 					togli(b, x)
 					g["mano"].append(x)
+					_rimborso(p, b, x)
 			S["g"][b]["mano"].append(c)
 			_ostile(p, b, .5)
 			dico("Flint Westwood (%s) scambia carte con %s." % [nome(p), nome(b)])
@@ -1977,7 +2382,7 @@ func _dorothy(p: int, b: int) -> void:
 	var tipi := []
 	for c in S["mazzo"] + S["scarti"] + S["g"][b]["mano"]:
 		var t := Dati.tipo(c)
-		if not (t in tipi) and not (t in ["mancato", "schivata", "ritorno", "salvo", "fuga", "mira"]):
+		if not (t in tipi) and not (t in ["mancato", "schivata", "ritorno", "salvo", "fuga", "mira", "giulatesta", "scansato", "cactus", "coltello", "rapinatreno", "saccosoldi", "serbatoio", "tuttovapore"]):
 			tipi.append(t)
 	tipi.sort()
 	var o := []
@@ -2077,17 +2482,35 @@ func _frase(p: int, t: String, b: int) -> String:
 	return "%s gioca %s" % [nome(p), Dati.nome(t)]
 
 func _spara_bang(p: int, c: int, b: int, extra: Dictionary) -> void:
-	butta(p, c)
-	S["ultima"] = "bang"
-	dico("%s spara a %s." % [nome(p), nome(b)])
-	await mostra("bang", {"p": p, "a": b, "c": c, "t": "%s spara a %s" % [nome(p), nome(b)]}, 1.5)
 	var o := {"carta": c, "bang": true, "serve": 2 if ab(p, "slab") else 1, "ostile": 1.0, "arma": true}
 	o.merge(extra, true)
+	butta(p, c)
+	S["ultima"] = "bang"
+	if le(b, "paul") and not S["g"][p]["mano"].is_empty():
+		var r := await chiedi(p, "scarta", "Paul Regret", "Per sparare a Paul Regret devi scartare un'altra carta.", _opz_mano(p), 1, 1, "l_paul")
+		butta(p, int(r[0].substr(1)))
+	if le(p, "slab"):
+		o["inevitabile"] = true
+	if dist(p, b) >= 2 and S["turno"] == p:
+		S["t"]["fatti"]["wilhelm"] = true
+	# armi arancioni: una carica per l'effetto speciale
+	var w := arma(p)
+	var wc := in_campo(p, w) if w != "" else -1
+	if w in ["doppietta", "bigfifty", "buntline", "thunderer"] and eff(p) and int(S["car"].get(wc, 0)) >= 1 and (w != "doppietta" or seme(c) == "Q"):
+		var r := await chiedi(p, "arma", Dati.nome(w), Dati.J["tipi"][w]["d"], [{"k": "si", "t": "Paga 1 carica"}, {"k": "no", "t": "BANG! normale"}], 1, 1, Dati.img(wc))
+		if r[0] == "si":
+			usa_carica(p, wc, 1)
+			dico("%s usa l'effetto di %s." % [nome(p), Dati.nome(w)])
+			o[{"doppietta": "inevitabile", "bigfifty": "big", "buntline": "buntline", "thunderer": "riprendi"}[w]] = true
+	dico("%s spara a %s." % [nome(p), nome(b)])
+	await mostra("bang", {"p": p, "a": b, "c": c, "t": "%s spara a %s" % [nome(p), nome(b)]}, 1.5)
 	if ab(p, "colorado"):
 		var x := await estrai(p, "Colorado Bill", func(x): return seme(x) == "P")
 		if x >= 0 and seme(x) == "P":
 			o["inevitabile"] = true
 	await colpo(p, b, o)
+	if o.get("riprendi", false) and dentro(p):
+		riprendi_carta(p, c)
 
 func _gioca_marrone(p: int, c: int, b: int) -> void:
 	var t := Dati.tipo(c)
@@ -2095,9 +2518,11 @@ func _gioca_marrone(p: int, c: int, b: int) -> void:
 	if t in CON_SCARTO:
 		var r := await chiedi(p, "scarta", Dati.nome(t), "Scegli l'altra carta da scartare.", _opz_mano(p, [c]), 1, 1, Dati.img(c))
 		butta(p, int(r[0].substr(1)))
+	if t == "saccosoldi":
+		S["t"]["copia"] = Dati.tipo(S["scarti"][-1]) if not S["scarti"].is_empty() else ""
 	butta(p, c)
-	S["ultima"] = t
-	if t == "sventagliata":
+	S["ultima"] = t if not (t in ["saccosoldi", "coltello", "rapinatreno", "flintlock"]) else ""
+	if t in ["sventagliata", "coltello", "rapinatreno"] or (t == "saccosoldi" and S["t"]["copia"] in ["bang", "sventagliata", "coltello", "rapinatreno"]):
 		S["t"]["bang"] += 1
 	dico(_frase(p, t, b) + ".")
 	await mostra("gioca", {"p": p, "a": b, "c": c, "t": _frase(p, t, b)})
@@ -2121,6 +2546,8 @@ func _metti(p: int, c: int, b: int) -> void:
 	g["gioco"].append(c)
 	if Dati.bordo(t) == "v":
 		g["nuove"].append(c)
+	if Dati.bordo(t) == "a":
+		S["car"][c] = 3
 	if a != p and t != "fantasma":
 		_ostile(p, a, .8)
 	if ab(p, "johnny"):
@@ -2131,6 +2558,16 @@ func _metti(p: int, c: int, b: int) -> void:
 					dico("Johnny Kisch: %s perde %s." % [nome(q), Dati.nome(t)])
 	dico("%s mette in gioco %s%s." % [nome(p), Dati.nome(t), " davanti a " + nome(a) if a != p else ""])
 	await mostra("gioca", {"p": p, "a": a if a != p else -1, "c": c, "t": _frase(p, t, b)}, 1.4)
+	if armed() and Dati.bordo(t) == "b":
+		await carica(p, 1, "Hai giocato una carta blu")
+	if Dati.bordo(t) in ["a", "b"]:
+		for q in da_qui(p, false):
+			if ab(q, "preacher") and cariche(q) >= 2:
+				var r := await chiedi(q, "preacher", "Al Preacher", "Paghi 2 cariche per pescare 1 carta?", [{"k": "si", "t": "Pago e pesco"}, {"k": "no", "t": "No"}], 1, 1, "p_preacher")
+				if r[0] == "si":
+					await paga(q, 2)
+					pesca(q, 1)
+					dico("Al Preacher (%s) paga 2 cariche e pesca 1 carta." % nome(q))
 
 ## sceglie una carta di b: dalla mano a caso o una precisa in gioco
 func _quale(p: int, b: int, titolo: String, testo: String, solo_gioco := false) -> int:
@@ -2151,35 +2588,57 @@ func _quale(p: int, b: int, titolo: String, testo: String, solo_gioco := false) 
 	return int(k.substr(1))
 
 func _ruba(p: int, b: int, t: String) -> void:
+	await tocca(p, b, Dati.nome(t), true)
+
+func _fai_scartare(p: int, b: int, t: String) -> void:
+	await tocca(p, b, Dati.nome(t), false)
+
+## p prende o fa scartare una carta di b. dove: "" dappertutto, "gioco" o "mano"
+func tocca(p: int, b: int, titolo: String, prende: bool, dove := "") -> void:
 	if not await _henry(p, b):
 		return
-	var c := await _quale(p, b, Dati.nome(t), "Quale carta prendi a %s?" % nome(b))
+	var c := -1
+	if dove == "mano":
+		var m: Array = S["g"][b]["mano"]
+		c = m[rng.randi_range(0, m.size() - 1)] if not m.is_empty() else -1
+	else:
+		c = await _quale(p, b, titolo, ("Quale carta prendi a %s?" if prende else "Quale carta fai scartare a %s?") % nome(b), dove == "gioco")
 	if c < 0:
 		return
 	var vista: bool = c in S["g"][b]["gioco"]
-	togli(b, c)
-	S["g"][p]["mano"].append(c)
-	dico("%s prende %s a %s." % [nome(p), Dati.nome(Dati.tipo(c)) if vista else "una carta", nome(b)])
-	await mostra("ruba", {"p": p, "a": b, "c": c if vista else -1, "t": "%s prende %s a %s" % [nome(p), Dati.nome(Dati.tipo(c)) if vista else "una carta", nome(b)]})
+	if Dati.J["armi"].has(Dati.tipo(c)) and p == S["turno"]:
+		S["t"]["fatti"]["cinquanta"] = true
+	if prende:
+		togli(b, c)
+		S["g"][p]["mano"].append(c)
+		var che: String = Dati.nome(Dati.tipo(c)) if vista else "una carta"
+		dico("%s prende %s a %s." % [nome(p), che, nome(b)])
+		_rimborso(p, b, c)
+		await mostra("ruba", {"p": p, "a": b, "c": c if vista else -1, "t": "%s prende %s a %s" % [nome(p), che, nome(b)]})
+	else:
+		butta(b, c)
+		dico("%s scarta %s." % [nome(b), Dati.nome(Dati.tipo(c))])
+		_rimborso(p, b, c)
+		await mostra("scarta", {"p": b, "c": c, "t": "%s scarta %s" % [nome(b), Dati.nome(Dati.tipo(c))]})
 	await fantasmi()
 	suzy()
 
-func _fai_scartare(p: int, b: int, t: String) -> void:
-	if not await _henry(p, b):
-		return
-	var c := await _quale(p, b, Dati.nome(t), "Quale carta fai scartare a %s?" % nome(b))
-	if c < 0:
-		return
-	butta(b, c)
-	dico("%s scarta %s." % [nome(b), Dati.nome(Dati.tipo(c))])
-	await mostra("scarta", {"p": b, "c": c, "t": "%s scarta %s" % [nome(b), Dati.nome(Dati.tipo(c))]})
-	await fantasmi()
-	suzy()
+func _rimborso(da: int, a: int, c: int) -> void:
+	if da != a and ha(a, "rimborso") and Dati.tipo(c) != "rimborso":
+		pesca(a, 1)
+		dico("%s pesca 1 carta di Rimborso." % nome(a))
 
 ## l'effetto di una carta marrone o verde (gia' scartata). c = -1 se non c'e' una carta (Complice, Uncle Will...)
 func effetto(p: int, t: String, c: int, b: int) -> void:
 	var g: Dictionary = S["g"][p]
 	var altri := da_qui(p, false)
+	var tutti := da_qui(p)
+	if ab(p, "blaze") and t in ["gatling", "howitzer", "indiani", "banditi", "rissa", "poker", "tornado", "emporio", "saloon", "ruggine", "ricercatissimi", "vcirco"] and not altri.is_empty():
+		var x := await _risparmia(p, altri, Dati.nome(t))
+		altri.erase(x)
+		tutti.erase(x)
+	if await _effetto_nuove(p, t, c, b, altri, tutti):
+		return
 	match t:
 		"birra":
 			S["stat"][p]["birre"] += 1
@@ -2194,7 +2653,7 @@ func effetto(p: int, t: String, c: int, b: int) -> void:
 				S["sosp"][p] += clamp(S["sosp"][b], -1.0, 1.0) * .4 if S["g"][b]["ruolo"] != "sceriffo" else -.8
 			await cura(b, 1)
 		"saloon":
-			for q in da_qui(p):
+			for q in tutti:
 				await cura(q, 1)
 		"diligenza", "wellsfargo", "ponyexpress":
 			var n := 2 if t == "diligenza" else 3
@@ -2204,12 +2663,12 @@ func effetto(p: int, t: String, c: int, b: int) -> void:
 				await _nuovo_wws(p)
 		"panico", "ragtime", "conestoga":
 			_ostile(p, b, .6)
-			if t != "conestoga" and await evita(b, p, c, t):
+			if t != "conestoga" and await evita(b, p, c, t, true):
 				return
 			await _ruba(p, b, t)
 		"catbalou", "cancan":
 			_ostile(p, b, .6)
-			if t != "cancan" and await evita(b, p, c, t):
+			if t != "cancan" and await evita(b, p, c, t, true):
 				return
 			await _fai_scartare(p, b, t)
 		"rissa":
@@ -2218,7 +2677,7 @@ func effetto(p: int, t: String, c: int, b: int) -> void:
 					if not await evita(q, p, c, t):
 						await _fai_scartare(p, q, t)
 		"pugno", "springfield", "tomahawk", "derringer", "pugnale", "fucile", "pepperbox":
-			await colpo(p, b, {"carta": c, "nome": Dati.nome(t), "ostile": 1.0, "fuga": Dati.bordo(t) == "m", "marrone": Dati.bordo(t) == "m"})
+			await colpo(p, b, {"carta": c, "nome": Dati.nome(t), "ostile": 1.0, "solo": true, "fuga": Dati.bordo(t) == "m", "marrone": Dati.bordo(t) == "m"})
 			if t == "derringer" and dentro(p):
 				pesca(p, 1)
 		"gatling", "howitzer":
@@ -2250,7 +2709,7 @@ func effetto(p: int, t: String, c: int, b: int) -> void:
 					await danno(q, 1, p)
 		"duello":
 			_ostile(p, b, 1.0)
-			if await evita(b, p, c if not (c >= 0 and immune(b, p, c)) else -1, t):
+			if await evita(b, p, c if not (c >= 0 and immune(b, p, c)) else -1, t, true):
 				return
 			var usati := {}
 			var tocca := b
@@ -2262,13 +2721,15 @@ func effetto(p: int, t: String, c: int, b: int) -> void:
 					tocca = altro
 					altro = x
 				else:
+					if tocca == S["turno"]:
+						S["t"]["fatti"]["scrugs"] = true
 					await danno(tocca, 1, altro)
 					break
 			for q in usati:
 				if dentro(q):
 					_molly(q, usati[q])
 		"emporio":
-			var chi := da_qui(p)
+			var chi := tutti
 			S["banco"] = []
 			for i in chi.size():
 				var x := cima()
@@ -2329,7 +2790,7 @@ func effetto(p: int, t: String, c: int, b: int) -> void:
 				dico("Poker: con un Asso sul tavolo %s non prende nulla." % nome(p))
 			suzy()
 		"tornado":
-			for q in da_qui(p):
+			for q in tutti:
 				if await evita(q, p, c, t):
 					continue
 				if not S["g"][q]["mano"].is_empty():
@@ -2342,10 +2803,16 @@ func _rispondi_bang(q: int, da: int, titolo: String, testo: String, c: int, moll
 	var o := []
 	for x in S["g"][q]["mano"]:
 		var t := Dati.tipo(x)
-		if t == "bang" or (t == "mancato" and ab(q, "janet")) or ab(q, "annie") or evento("resa") or (S["turno"] == q and ha(q, "lemat")):
+		if t == "bang" or (t == "mancato" and ab(q, "janet")) or ab(q, "annie") or evento("resa") or (S["turno"] == q and ha(q, "lemat")) or le(q, "janet"):
 			if t == "bang" and S["turno"] == q and evento("sermone"):
 				continue
 			o.append({"k": "c%d" % x, "t": Dati.nome(t), "c": x})
+	var letto := false
+	if ha(q, "vletto") and usato("letto%d" % q) == 0:
+		for x in S["g"][q]["mano"] + S["g"][q]["gioco"]:
+			if Dati.bordo(Dati.tipo(x)) == "b" and not (Dati.tipo(x) in ["vletto", "fantasma", "vfantasma"]) and not o.any(func(y): return y.get("c", -1) == x):
+				o.append({"k": "c%d" % x, "t": Dati.nome(Dati.tipo(x)), "c": x})
+				letto = true
 	if o.is_empty():
 		return false
 	o.append({"k": "no", "t": "Perdo 1 punto vita", "sola": true})
@@ -2353,6 +2820,8 @@ func _rispondi_bang(q: int, da: int, titolo: String, testo: String, c: int, moll
 	if r[0] == "no":
 		return false
 	var x := int(r[0].substr(1))
+	if letto and Dati.bordo(Dati.tipo(x)) == "b":
+		segna("letto%d" % q)
 	butta(q, x)
 	dico("%s risponde con un BANG!." % nome(q))
 	await mostra("risponde", {"p": q, "da": da, "c": x, "t": "%s risponde" % nome(q)}, 1.2)
@@ -2361,13 +2830,966 @@ func _rispondi_bang(q: int, da: int, titolo: String, testo: String, c: int, moll
 	suzy()
 	return true
 
+# ================================================================== seconda parte: cariche, treno, Leggende
+func armed() -> bool:
+	return "armed" in S["esp"]
+
+func treno() -> bool:
+	return "rapina" in S["esp"]
+
+func leggende() -> bool:
+	return "leggende" in S["esp"]
+
+## variante dei pistoleri ombra (in 3 non si usa: i ruoli sono gia' scoperti)
+func ombre() -> bool:
+	return "ombre" in S["esp"] and not S["tre"]
+
+func ruolo_visto(p: int) -> String:
+	var g: Dictionary = S["g"][p]
+	if g["lato"] != "" and not g["vivo"]:
+		return "ombra_v" if g["lato"] == "vice" else "ombra_f"
+	return g["ruolo"]
+
+## sceglie un giocatore fra quelli di l
+func _chi(p: int, l: Array, titolo: String, testo: String, img := "", amico := false) -> int:
+	if l.size() == 1:
+		return l[0]
+	var r := await chiedi(p, "regala" if amico else "bersaglio", titolo, testo, opz_g(l), 1, 1, img)
+	return int(r[0].substr(1))
+
+## Sgt. Blaze: uno solo dei bersagli viene risparmiato (-1 = nessuno)
+func _risparmia(p: int, l: Array, che: String) -> int:
+	var o := opz_g(l)
+	o.append({"k": "no", "t": "Nessuno"})
+	var r := await chiedi(p, "risparmia", "Sgt. Blaze", "%s: vuoi risparmiare un giocatore?" % che, o, 1, 1, "p_blaze")
+	return -1 if r[0] == "no" else int(r[0].substr(1))
+
+# ------------------------------------------------------------------ cariche (Armed & Dangerous)
+func riserva() -> int:
+	var n := 32
+	for p in S["n"]:
+		n -= S["g"][p]["car"]
+	for c in S["car"]:
+		n -= S["car"][c]
+	return n
+
+## le mie carte da cui si possono togliere cariche (la Bomba no)
+func _fonti(p: int) -> Array:
+	return S["g"][p]["gioco"].filter(func(c): return int(S["car"].get(c, 0)) > 0 and Dati.tipo(c) != "bomba")
+
+func cariche(p: int) -> int:
+	var n: int = S["g"][p]["car"]
+	for c in _fonti(p):
+		n += S["car"][c]
+	return n
+
+func usa_carica(p: int, c: int, n: int) -> void:
+	S["car"][c] = int(S["car"].get(c, 0)) - n
+	if S["car"][c] <= 0:
+		S["car"].erase(c)
+		butta(p, c)
+		dico("%s è scarica: si scarta." % Dati.nome(Dati.tipo(c)))
+
+## paga n cariche: prima quelle sul personaggio, poi dalle carte
+func paga(p: int, n: int) -> void:
+	var g: Dictionary = S["g"][p]
+	var x: int = min(n, g["car"])
+	g["car"] -= x
+	n -= x
+	while n > 0:
+		var l := _fonti(p)
+		if l.is_empty():
+			return
+		var c: int = l[0]
+		if l.size() > 1:
+			var r := await chiedi(p, "paga", "Paga le cariche", "Da quale carta togli una carica? Ne %s ancora %d." % ["manca" if n == 1 else "mancano", n], l.map(func(q): return {"k": "c%d" % q, "t": "%s: %d" % [Dati.nome(Dati.tipo(q)), S["car"][q]], "img": Dati.img(q)}))
+			c = int(r[0].substr(1))
+		usa_carica(p, c, 1)
+		n -= 1
+
+## potenziare una carta: si o no, prima di vedere come va
+func _potenzia(p: int, c: int, n: int, che: String) -> bool:
+	if not armed() or cariche(p) < n:
+		return false
+	var r := await chiedi(p, "potenzia", Dati.nome(Dati.tipo(c)), "Vuoi pagare %d %s? %s." % [n, "carica" if n == 1 else "cariche", che.substr(0, 1).to_upper() + che.substr(1)], [{"k": "no", "t": "No, la gioco così"}, {"k": "si", "t": "Pago %d" % n}], 1, 1, Dati.img(c))
+	if r[0] != "si":
+		return false
+	await paga(p, n)
+	return true
+
+## quante volte potenziare (Carovana, Un goccetto)
+func _quante_volte(p: int, c: int, n: int, tetto: int, che: String) -> int:
+	var mx: int = min(tetto, int(cariche(p) / float(n)))
+	if mx <= 0 or c < 0:
+		return 0
+	var o := []
+	for i in mx + 1:
+		o.append({"k": str(i), "t": "Niente cariche" if i == 0 else "Pago %d: +%d %s" % [i * n, i, che]})
+	var r := await chiedi(p, "potenzia_n", Dati.nome(Dati.tipo(c)), "Vuoi potenziarla con le cariche?", o, 1, 1, Dati.img(c))
+	if int(r[0]) > 0:
+		await paga(p, int(r[0]) * n)
+	return int(r[0])
+
+## aggiunge n cariche a scelta. solo_carte: non sul personaggio
+func carica(p: int, n: int, perche: String, solo_carte := false) -> void:
+	var g: Dictionary = S["g"][p]
+	while n > 0 and riserva() > 0 and dentro(p):
+		var o := []
+		if not solo_carte and g["car"] < 4 and g["vivo"]:
+			o.append({"k": "pg", "t": "Personaggio: %d" % g["car"], "img": "p_" + g["pers"]})
+		for c in g["gioco"]:
+			if Dati.bordo(Dati.tipo(c)) == "a" and int(S["car"].get(c, 0)) < 4:
+				o.append({"k": "c%d" % c, "t": "%s: %d" % [Dati.nome(Dati.tipo(c)), int(S["car"].get(c, 0))], "img": Dati.img(c)})
+		if o.is_empty():
+			return
+		var k := "pg"
+		if o.size() == 1:
+			k = o[0]["k"]
+		else:
+			var r := await chiedi(p, "carica", "Ricarica", "%s: dove metti la carica?%s" % [perche, " Ne hai %d." % n if n > 1 else ""], o)
+			k = r[0]
+		if k == "pg":
+			g["car"] += 1
+		else:
+			S["car"][int(k.substr(1))] = int(S["car"].get(int(k.substr(1)), 0)) + 1
+		n -= 1
+	dico("%s ricarica." % nome(p))
+
+## toglie n cariche alla Bomba davanti a p: se finiscono, esplode
+func _bomba(p: int, c: int, n: int) -> void:
+	S["car"][c] = int(S["car"].get(c, 0)) - n
+	if S["car"][c] > 0:
+		dico("Alla Bomba di %s %s %d." % [nome(p), "resta la carica numero" if S["car"][c] == 1 else "restano cariche:", S["car"][c]])
+		return
+	S["car"].erase(c)
+	butta(p, c)
+	dico("La Bomba esplode in faccia a %s!" % nome(p))
+	await mostra("esplode", {"p": p, "c": c, "t": "BOOM! La Bomba esplode"}, 2.2)
+	await danno(p, 2, -1)
+	await fantasmi()
+
+# ------------------------------------------------------------------ scambio di carte in gioco
+const NON_SCAMBIO := ["fantasma", "vfantasma"]
+
+func _puo_stare(p: int, c: int, al_posto: int) -> bool:
+	var t := Dati.tipo(c)
+	if t == "prigione" and S["g"][p]["ruolo"] == "sceriffo":
+		return false
+	for x in S["g"][p]["gioco"]:
+		if x != al_posto and Dati.tipo(x) == t:
+			return false
+	return true
+
+## coppie [mia, sua] che si possono scambiare
+func _scambi(p: int, q: int) -> Array:
+	var l := []
+	for a in S["g"][p]["gioco"]:
+		for b in S["g"][q]["gioco"]:
+			if not (Dati.tipo(a) in NON_SCAMBIO or Dati.tipo(b) in NON_SCAMBIO) and _puo_stare(p, b, a) and _puo_stare(q, a, b):
+				l.append([a, b])
+	return l
+
+func _scambia(p: int, q: int, a: int, b: int) -> void:
+	for z in [[p, a, b], [q, b, a]]:
+		var g: Dictionary = S["g"][z[0]]
+		g["gioco"][g["gioco"].find(z[1])] = z[2]
+		g["nuove"].erase(z[1])
+		if Dati.J["armi"].has(Dati.tipo(z[2])):
+			for x in g["gioco"].duplicate():
+				if x != z[2] and Dati.J["armi"].has(Dati.tipo(x)):
+					butta(z[0], x)
+	if Dati.J["armi"].has(Dati.tipo(b)):
+		S["t"]["fatti"]["cinquanta"] = true
+
+# ------------------------------------------------------------------ il treno
+func _nuovo_treno() -> void:
+	var tr: Dictionary = S["tr"]
+	tr["mz"].append_array(tr["vag"])
+	mescola(tr["mz"])
+	tr["vag"] = []
+	var l: Array = mescola(Dati.J["staz"].keys())
+	tr["st"] = l.slice(0, S["n"])
+	tr["pos"] = 0
+	tr["loco"] = "leland" if tr["loco"] == "ironhorse" else "ironhorse"
+	for i in 3:
+		_aggancia()
+
+func _aggancia() -> void:
+	if not S["tr"]["mz"].is_empty() and S["tr"]["vag"].size() < 3:
+		S["tr"]["vag"].append(S["tr"]["mz"].pop_back())
+
+## la stazione davanti a cui si trova il vagone i ("" se nessuna)
+func stazione(i: int, avanti_di := 0) -> String:
+	var j: int = S["tr"]["pos"] + avanti_di - 1 - i
+	return S["tr"]["st"][j] if j >= 0 and j < S["tr"]["st"].size() else ""
+
+## carte con cui p puo' pagare una stazione
+func _pagabili(p: int, st: String) -> Array:
+	var g: Dictionary = S["g"][p]
+	return (g["mano"] + g["gioco"]).filter(func(c):
+		var t := Dati.tipo(c)
+		if t in NON_SCAMBIO:
+			return false
+		var v := Dati.valore(c)
+		match st:
+			"boomtown": return t == "bang"
+			"catico": return t in ["catbalou", "panico"]
+			"dodgeville": return t == "mancato"
+			"crowns": return t == "birra"
+			"deathwood": return Dati.bordo(t) == "b"
+			"creepy": return not vagone(c) and seme(c) == "P"
+			"miners": return not vagone(c) and seme(c) == "Q"
+			"santafe": return not vagone(c) and seme(c) == "C"
+			"frisco": return not vagone(c) and seme(c) == "F"
+			"wroth": return v >= 10
+			"yooma": return v >= 2 and v <= 9
+			"virginia": return true
+		return false)
+
+func _puo_vagone(p: int, i: int, avanti_di := 0) -> bool:
+	if not treno() or i >= S["tr"]["vag"].size() or (usato("vagone") > 0 and not ab(p, "benny")):
+		return false
+	var st := stazione(i, avanti_di)
+	if st == "":
+		return false
+	if st == "tombrock":
+		return carne(p) and S["g"][p]["vita"] > 1
+	return _pagabili(p, st).size() >= (2 if st == "virginia" else 1)
+
+## fa avanzare il treno di una stazione. Vero se e' arrivato al capolinea
+func _muovi_treno() -> bool:
+	var tr: Dictionary = S["tr"]
+	tr["pos"] += 1
+	var fine: bool = tr["pos"] >= tr["st"].size()
+	dico("Il treno arriva al capolinea!" if fine else "Il treno avanza: la Locomotiva è a %s." % Dati.J["staz"][tr["st"][tr["pos"]]]["n"])
+	await mostra("treno", {"t": "Il treno arriva al capolinea!" if fine else "Il treno avanza"}, 1.5)
+	for q in da_qui(S["turno"], false):
+		if ab(q, "shade") and not S["g"][q]["mano"].is_empty():
+			var o := _opz_mano(q)
+			o.append({"k": "no", "t": "Tengo la mia mano", "sola": true})
+			var r := await chiedi(q, "cambia", "Shade O'Connor", "Il treno avanza: vuoi scartare una carta per pescarne un'altra?", o, 1, 1, "p_shade")
+			if r[0] != "no":
+				butta(q, int(r[0].substr(1)))
+				pesca(q, 1)
+	return fine
+
+func _treno_avanza(p: int) -> void:
+	if await _muovi_treno():
+		await _capolinea(p, 1, true)
+
+## capolinea: prima chi e' di turno puo' prendere un vagone, poi la Locomotiva, poi un treno nuovo
+func _capolinea(p: int, volte: int, prende: bool) -> void:
+	var tr: Dictionary = S["tr"]
+	for q in da_qui(p):
+		if ab(q, "manuelita"):
+			pesca(q, 2)
+			dico("Manuelita (%s) pesca 2 carte." % nome(q))
+	if prende and dentro(p):
+		var o := []
+		for i in tr["vag"].size():
+			if _puo_vagone(p, i):
+				o.append({"k": "t%d" % i, "t": "%s: %s" % [Dati.J["staz"][stazione(i)]["n"], Dati.J["staz"][stazione(i)]["d"]], "img": Dati.img(tr["vag"][i])})
+		if not o.is_empty():
+			o.append({"k": "no", "t": "Lascio stare"})
+			var r := await chiedi(p, "vagone", "Capolinea", "Prima che il treno riparta puoi prendere un Vagone.", o)
+			if r[0] != "no":
+				await _compra_vagone(p, int(r[0].substr(1)))
+	for v in volte:
+		if not dentro(p) and S["vince"] != "":
+			return
+		var l: String = tr["loco"]
+		await mostra("evento", {"img": "o_" + l, "t": "Capolinea: %s" % Dati.J["loco"][l]["n"]}, 2.8)
+		if l == "leland":
+			await effetto(p, "emporio", -1, -1)
+		else:
+			var chi := da_qui(p)
+			if ab(p, "blaze"):
+				chi.erase(await _risparmia(p, da_qui(p, false), "Ironhorse"))
+			for q in chi:
+				if dentro(q):
+					await colpo(-1, q, {"nome": "Ironhorse", "img": "o_ironhorse"})
+	_nuovo_treno()
+	dico("Parte un treno nuovo, trainato da %s." % Dati.J["loco"][tr["loco"]]["n"])
+
+func _compra_vagone(p: int, i: int) -> void:
+	var st := stazione(i)
+	segna("vagone")
+	if st == "tombrock":
+		await danno(p, 1, -1, true)
+	elif st != "":
+		var l := _pagabili(p, st)
+		var n := 2 if st == "virginia" else 1
+		var via := l
+		if l.size() > n:
+			var r := await chiedi(p, "scarta", Dati.J["staz"][st]["n"], Dati.J["staz"][st]["d"], _opz_carte(l), n, n, "s_" + st)
+			via = r.map(func(x): return int(x.substr(1)))
+		for c in via:
+			butta(p, c)
+	if dentro(p):
+		await _prendi_vagone(p, i)
+	suzy()
+
+func _prendi_vagone(p: int, i: int) -> void:
+	var v: int = S["tr"]["vag"][i]
+	S["tr"]["vag"].remove_at(i)
+	_aggancia()
+	await _metti_vagone(p, v)
+
+func _metti_vagone(p: int, v: int, solo_altri := false) -> void:
+	var t := Dati.tipo(v)
+	var a := p
+	if t == "vfantasma":
+		var l := []
+		for q in S["ordine"]:
+			if S["g"][q]["ruolo"] != "sceriffo" and not S["g"][q]["fant"] and not S["g"][q]["ombra"] and not (solo_altri and q == p):
+				l.append(q)
+		if l.is_empty():
+			scarta(v)
+			return
+		a = await _chi(p, l, Dati.nome(t), "Davanti a chi lo metti? Chi è eliminato torna in gioco.", Dati.img(v), true)
+	elif t == "vlegname" or solo_altri:
+		a = await _chi(p, da_qui(p, not solo_altri), Dati.nome(t), "Davanti a chi lo metti?", Dati.img(v), solo_altri and t != "vlegname")
+	var g: Dictionary = S["g"][a]
+	if t == "vfantasma" and not g["vivo"]:
+		g["fant"] = true
+		g["vita"] = 0
+	g["gioco"].append(v)
+	if a != p and t == "vlegname":
+		_ostile(p, a, .5)
+	dico("%s prende %s%s." % [nome(p), Dati.nome(t), " e lo mette davanti a " + nome(a) if a != p else ""])
+	await mostra("gioca", {"p": p, "a": a if a != p else -1, "c": v, "t": "%s: %s" % [nome(a), Dati.nome(t)]}, 1.6)
+
+# ------------------------------------------------------------------ le mosse nuove nel proprio turno
+func _blu(p: int, tranne := -1) -> Array:
+	return (S["g"][p]["mano"] + S["g"][p]["gioco"]).filter(func(c): return c != tranne and Dati.bordo(Dati.tipo(c)) == "b" and not (Dati.tipo(c) in NON_SCAMBIO))
+
+func _azioni_nuove(p: int, o: Array, tiro, ferito: bool) -> void:
+	var g: Dictionary = S["g"][p]
+	var puo: bool = not evento("sermone") and tiro != null
+	if eff(p):
+		for c in g["gioco"]:
+			var t := Dati.tipo(c)
+			var n := int(S["car"].get(c, 0))
+			var d := {"c": c}
+			match t:
+				"frusta", "grimaldello":
+					if n >= 3 and bersagli(p, t) != null:
+						o.append(_voce("o%d" % c, "Paga 3 cariche", bersagli(p, t), d))
+				"fusto":
+					if n >= 3 and ferito:
+						o.append(_voce("o%d" % c, "Paga 3 cariche: +1 punto vita", null, d))
+				"asso":
+					if n >= 2:
+						o.append(_voce("o%d" % c, "Paga 2 cariche: pesca 1 carta", null, d))
+				"bandoliera":
+					if n >= 1 and usato("bandoliera") == 0:
+						o.append(_voce("o%d" % c, "Paga 1 carica: un BANG! in più", null, d))
+				"campanile":
+					if n >= 1 and not S["t"]["camp"]:
+						o.append(_voce("o%d" % c, "Paga 1 carica: tutti a distanza 1", null, d))
+				"vpasseggeri":
+					if bersagli(p, "catbalou") != null:
+						o.append(_voce("w%d" % c, "Usa", bersagli(p, "catbalou"), d))
+				"vletto":
+					if puo and usato("letto%d" % p) == 0 and not _blu(p, c).is_empty():
+						o.append(_voce("w%d" % c, "Scarta una carta blu: BANG!", tiro, d))
+				"vcarbone", "vposta", "vespresso":
+					o.append(_voce("w%d" % c, "Usa", null, d))
+				"vcirco":
+					if da_qui(p, false).any(func(q): return not S["g"][q]["gioco"].is_empty()):
+						o.append(_voce("w%d" % c, "Usa", null, d))
+				"vsalotto":
+					if S["tr"]["mz"].size() >= 2:
+						o.append(_voce("w%d" % c, "Usa", null, d))
+				"vbestiame":
+					if not S["scarti"].is_empty():
+						o.append(_voce("w%d" % c, "Usa", null, d))
+				"vbagagli":
+					for x in ["panico", "catbalou"]:
+						if bersagli(p, x) != null:
+							o.append(_voce("w%d:%s" % [c, x], "Usalo come %s" % Dati.nome(x), bersagli(p, x), d))
+					if puo:
+						o.append(_voce("w%d:bang" % c, "Usalo come BANG!", tiro, d))
+	if treno():
+		for i in S["tr"]["vag"].size():
+			var im := Dati.img(S["tr"]["vag"][i])
+			for av in 2:
+				if (av == 0 or usato("avanza") == 0) and _puo_vagone(p, i, av):
+					var st: Dictionary = Dati.J["staz"][stazione(i, av)]
+					o.append({"k": ("t%d" if av == 0 else "u%d") % i, "t": ("%s: %s" if av == 0 else "Fai avanzare il treno. %s: %s") % [st["n"], st["d"]], "img": im, "tr": i,
+						"br": ("Paga a %s" if av == 0 else "Avanza: %s") % st["n"]})
+			if ab(p, "sancho") and usato("sancho") == 0 and usato("vagone") == 0:
+				o.append({"k": "z%d" % i, "t": "Sancho lo prende gratis", "img": im, "tr": i})
+		if ab(p, "zippy") and usato("zippy") == 0:
+			o.append(_voce("zippy", "Fai avanzare il treno", null, {"img": "p_zippy"}))
+	if armed():
+		if ab(p, "canton") and usato("canton") == 0 and g["car"] < 4 and in_gioco().any(func(q): return S["g"][q]["gioco"].any(func(c): return S["car"].has(c))):
+			o.append(_voce("canton", "Prendi 1 carica da una carta", null, {"img": "p_canton"}))
+		if ab(p, "mexicali") and usato("mexicali") == 0 and cariche(p) >= 2 and puo:
+			o.append(_voce("mexicali", "Paga 2 cariche: spara un BANG!", tiro, {"img": "p_mexicali"}))
+		var mie: Array = g["gioco"].filter(func(c): return Dati.bordo(Dati.tipo(c)) == "a" and int(S["car"].get(c, 0)) < 4)
+		if ab(p, "bass") and usato("bass") == 0 and not g["mano"].is_empty() and not mie.is_empty():
+			o.append(_voce("bass", "Scarta una carta: +2 cariche a una tua carta", null, {"img": "p_bass"}))
+		if ab(p, "ringo") and usato("ringo") == 0 and g["car"] > 0 and not mie.is_empty():
+			o.append(_voce("ringo", "Sposta cariche sulle tue carte", null, {"img": "p_ringo"}))
+	if leggende():
+		if le(p, "rose") and usato("rose") == 0 and not _blu(p).is_empty() and bersagli(p, "panico") != null:
+			o.append(_voce("rosel", "Scarta una carta blu: Panico!", bersagli(p, "panico"), {"img": "l_rose"}))
+		if le(p, "sid") and usato("curato") > 0 and usato("sidbang") == 0 and puo:
+			o.append(_voce("sidbang", "BANG! gratis", tiro, {"img": "l_sid"}))
+		for x in S["imp"]:
+			if _impresa_utile(p, x["k"]) and _impresa_fatta(p, x["k"]):
+				if not g["leg"]:
+					o.append(_voce("i_" + x["k"], "Compi l'Impresa", null, {"img": "i_" + x["k"]}))
+				else:
+					var l := _rivali(p)
+					if not l.is_empty():
+						o.append(_voce("i_" + x["k"], "Rivendica l'Impresa", l, {"img": "i_" + x["k"]}))
+					if le(p, "willy") and puo:
+						o.append(_voce("j_" + x["k"], "Invece dell'Impresa: BANG! gratis", tiro, {"img": "i_" + x["k"]}))
+
+func _esegui_nuove(p: int, k: String, ini: String, num: String, b: int) -> bool:
+	var g: Dictionary = S["g"][p]
+	if ini == "o" and num.is_valid_int():
+		var c := int(num)
+		var t := Dati.tipo(c)
+		usa_carica(p, c, {"frusta": 3, "grimaldello": 3, "fusto": 3, "asso": 2}.get(t, 1))
+		dico("%s usa %s%s." % [nome(p), Dati.nome(t), " su " + nome(b) if b >= 0 else ""])
+		await mostra("gioca", {"p": p, "a": b, "c": c, "t": "%s usa %s" % [nome(p), Dati.nome(t)]}, 1.4)
+		match t:
+			"frusta":
+				_ostile(p, b, .6)
+				await tocca(p, b, "Frusta", false, "gioco")
+			"grimaldello":
+				_ostile(p, b, .6)
+				await tocca(p, b, "Grimaldello", true, "mano")
+			"fusto":
+				await cura(p, 1)
+			"asso":
+				pesca(p, 1)
+			"bandoliera":
+				segna("bandoliera")
+			"campanile":
+				S["t"]["camp"] = true
+		return true
+	if ini == "w" and num.split(":")[0].is_valid_int():
+		await _usa_vagone(p, int(num.split(":")[0]), num.split(":")[1] if ":" in num else "", b)
+		return true
+	if ini in ["t", "u", "z"] and num.is_valid_int():
+		var i := int(num)
+		if ini == "z":
+			segna("sancho")
+			segna("vagone")
+			dico("Sancho (%s) sale sul treno senza biglietto." % nome(p))
+			await _prendi_vagone(p, i)
+			return true
+		var fine := false
+		if ini == "u":
+			segna("avanza")
+			fine = await _muovi_treno()
+		if dentro(p):
+			if _puo_vagone(p, i):
+				await _compra_vagone(p, i)
+		if fine:
+			await _capolinea(p, 1, false)
+		return true
+	if ini in ["i", "j"] and num.begins_with("_"):
+		await _compi(p, num.substr(1), b, ini == "j")
+		return true
+	match k:
+		"zippy":
+			segna("zippy")
+			dico("Zippy Roy (%s) fa correre il treno." % nome(p))
+			await _treno_avanza(p)
+		"canton":
+			segna("canton")
+			var o := []
+			for q in da_qui(p):
+				for c in S["g"][q]["gioco"]:
+					if S["car"].has(c):
+						o.append({"k": "c%d" % c, "t": "%s: %s" % [nome(q), Dati.nome(Dati.tipo(c))], "img": Dati.img(c), "di": q})
+			var r := await chiedi(p, "canton", "Frankie Canton", "Da quale carta prendi 1 carica?", o, 1, 1, "p_canton")
+			var c := int(r[0].substr(1))
+			for q in da_qui(p):
+				if c in S["g"][q]["gioco"]:
+					_ostile(p, q, .3)
+					g["car"] = min(4, g["car"] + 1)
+					dico("Frankie Canton (%s) toglie 1 carica a %s." % [nome(p), Dati.nome(Dati.tipo(c))])
+					if Dati.tipo(c) == "bomba":
+						await _bomba(q, c, 1)
+					else:
+						usa_carica(q, c, 1)
+					break
+		"mexicali":
+			segna("mexicali")
+			await paga(p, 2)
+			dico("Mexicali Kid (%s) spara a %s." % [nome(p), nome(b)])
+			await mostra("gioca", {"p": p, "a": b, "img": "p_mexicali", "t": "Mexicali Kid spara a %s" % nome(b)})
+			await colpo(p, b, {"nome": "Mexicali Kid", "ostile": 1.0, "arma": true, "img": "p_mexicali"})
+		"bass":
+			segna("bass")
+			var r := await chiedi(p, "scarta", "Bass Greeves", "Quale carta scarti per 2 cariche?", _opz_mano(p), 1, 1, "p_bass")
+			butta(p, int(r[0].substr(1)))
+			var l: Array = g["gioco"].filter(func(c): return Dati.bordo(Dati.tipo(c)) == "a" and int(S["car"].get(c, 0)) < 4)
+			var c: int = l[0]
+			if l.size() > 1:
+				var rr := await chiedi(p, "carica", "Bass Greeves", "A quale carta aggiungi 2 cariche?", l.map(func(x): return {"k": "c%d" % x, "t": "%s: %d" % [Dati.nome(Dati.tipo(x)), int(S["car"].get(x, 0))], "img": Dati.img(x)}))
+				c = int(rr[0].substr(1))
+			S["car"][c] = min(4, int(S["car"].get(c, 0)) + min(2, riserva()))
+			dico("Bass Greeves (%s) ricarica %s." % [nome(p), Dati.nome(Dati.tipo(c))])
+		"ringo":
+			segna("ringo")
+			var n: int = min(2, g["car"])
+			for i in n:
+				var l: Array = g["gioco"].filter(func(c): return Dati.bordo(Dati.tipo(c)) == "a" and int(S["car"].get(c, 0)) < 4)
+				if l.is_empty():
+					break
+				var o := l.map(func(x): return {"k": "c%d" % x, "t": "%s: %d" % [Dati.nome(Dati.tipo(x)), int(S["car"].get(x, 0))], "img": Dati.img(x)})
+				if i > 0:
+					o.append({"k": "no", "t": "Basta così"})
+				var r := await chiedi(p, "carica", "Red Ringo", "Su quale carta sposti la carica?", o)
+				if r[0] == "no":
+					break
+				g["car"] -= 1
+				S["car"][int(r[0].substr(1))] = int(S["car"].get(int(r[0].substr(1)), 0)) + 1
+			dico("Red Ringo (%s) sposta le sue cariche." % nome(p))
+		"rosel":
+			segna("rose")
+			var c := await _scegli_blu(p, _blu(p), "Rose Doolan", "Quale carta blu scarti?")
+			_ostile(p, b, .6)
+			dico("Rose Doolan (%s) usa una carta blu come Panico!." % nome(p))
+			await mostra("gioca", {"p": p, "a": b, "c": c, "t": "Rose Doolan: Panico!"})
+			await tocca(p, b, "Panico!", true)
+		"sidbang":
+			segna("sidbang")
+			dico("Sid Ketchum (%s) spara a %s." % [nome(p), nome(b)])
+			await mostra("gioca", {"p": p, "a": b, "img": "l_sid", "t": "Sid Ketchum spara a %s" % nome(b)})
+			await colpo(p, b, {"nome": "Sid Ketchum", "ostile": 1.0, "arma": true, "img": "l_sid"})
+		_:
+			return false
+	return true
+
+func _scegli_blu(p: int, l: Array, titolo: String, testo: String) -> int:
+	var c: int = l[0]
+	if l.size() > 1:
+		var r := await chiedi(p, "scarta", titolo, testo, _opz_carte(l))
+		c = int(r[0].substr(1))
+	butta(p, c)
+	return c
+
+func _usa_vagone(p: int, c: int, uso: String, b: int) -> void:
+	var g: Dictionary = S["g"][p]
+	var t := Dati.tipo(c)
+	if t != "vletto":
+		butta(p, c)
+		dico("%s scarta %s%s." % [nome(p), Dati.nome(t), " contro " + nome(b) if b >= 0 else ""])
+		await mostra("gioca", {"p": p, "a": b, "c": c, "t": "%s usa %s" % [nome(p), Dati.nome(t)]})
+	match t:
+		"vpasseggeri":
+			_ostile(p, b, .6)
+			await tocca(p, b, Dati.nome(t), true)
+		"vletto":
+			segna("letto%d" % p)
+			var x := await _scegli_blu(p, _blu(p, c), "Vagone letto", "Quale carta blu usi come BANG!?")
+			dico("%s usa %s come BANG! contro %s." % [nome(p), Dati.nome(Dati.tipo(x)), nome(b)])
+			await mostra("bang", {"p": p, "a": b, "c": x, "t": "%s spara a %s" % [nome(p), nome(b)]}, 1.5)
+			await colpo(p, b, {"nome": "Vagone letto", "ostile": 1.0, "arma": true})
+		"vcarbone":
+			pesca(p, 1)
+			var l := []
+			for q in da_qui(p):
+				for x in S["g"][q]["gioco"]:
+					if vagone(x):
+						l.append({"k": "c%d" % x, "t": "%s: %s" % [nome(q), Dati.nome(Dati.tipo(x))], "img": Dati.img(x), "di": q})
+			if not l.is_empty():
+				l.append({"k": "no", "t": "Nessuno"})
+				var r := await chiedi(p, "canton", Dati.nome(t), "Quale Vagone fai scartare?", l, 1, 1, Dati.img(c))
+				if r[0] != "no":
+					var x := int(r[0].substr(1))
+					for q in da_qui(p):
+						if x in S["g"][q]["gioco"]:
+							_ostile(p, q, .5)
+							butta(q, x)
+							_rimborso(p, q, x)
+							dico("%s perde %s." % [nome(q), Dati.nome(Dati.tipo(x))])
+							break
+					await fantasmi()
+		"vposta":
+			var l := pesca(p, 3)
+			var tt := da_qui(p, false)
+			if not l.is_empty() and not tt.is_empty():
+				var r := await chiedi(p, "dai", Dati.nome(t), "Quale carta dai a un altro giocatore?", _opz_carte(l), 1, 1, Dati.img(c))
+				var q := await _chi(p, tt, Dati.nome(t), "A chi la dai?", Dati.img(c), true)
+				togli(p, int(r[0].substr(1)))
+				S["g"][q]["mano"].append(int(r[0].substr(1)))
+				dico("%s dà una carta a %s." % [nome(p), nome(q)])
+		"vcirco":
+			await effetto(p, "vcirco", c, -1)
+		"vsalotto":
+			var l := []
+			for i in 2:
+				if not S["tr"]["mz"].is_empty():
+					l.append(S["tr"]["mz"].pop_back())
+			var o := l.filter(func(x): return not (Dati.tipo(x) == "vfantasma" and g["ruolo"] == "sceriffo"))
+			var mia: int = o[0]
+			if o.size() > 1:
+				var r := await chiedi(p, "emporio", Dati.nome(t), "Quale Vagone tieni? L'altro lo metti davanti a un altro giocatore.", _opz_img(o), 1, 1, Dati.img(c))
+				mia = int(r[0].substr(1))
+			l.erase(mia)
+			g["gioco"].append(mia)
+			dico("%s mette in gioco %s." % [nome(p), Dati.nome(Dati.tipo(mia))])
+			await mostra("gioca", {"p": p, "c": mia, "t": "%s: %s" % [nome(p), Dati.nome(Dati.tipo(mia))]}, 1.4)
+			for x in l:
+				if da_qui(p, false).is_empty():
+					scarta(x)
+				else:
+					await _metti_vagone(p, x, true)
+		"vespresso":
+			for x in g["mano"].duplicate():
+				butta(p, x)
+			S["t"]["espresso"] = true
+			dico("%s chiude il turno e ne comincia subito un altro." % nome(p))
+		"vbestiame":
+			var r := await chiedi(p, "emporio", Dati.nome(t), "Le ultime carte scartate: prendine una.", _opz_img(S["scarti"].slice(-3)), 1, 1, Dati.img(c))
+			riprendi_carta(p, int(r[0].substr(1)))
+		"vbagagli":
+			if uso == "bang":
+				await colpo(p, b, {"nome": "Bagagliaio", "ostile": 1.0, "arma": true})
+			else:
+				_ostile(p, b, .6)
+				await tocca(p, b, Dati.nome(uso), uso == "panico")
+
+# ------------------------------------------------------------------ effetti delle carte nuove
+func _effetto_nuove(p: int, t: String, c: int, b: int, altri: Array, tutti: Array) -> bool:
+	var img := Dati.img(c) if c >= 0 else ""
+	match t:
+		"squaw":
+			_ostile(p, b, .6)
+			var pot := c >= 0 and await _potenzia(p, c, 2, "prendi in mano la carta scartata")
+			if not await evita(b, p, c, t, true):
+				await tocca(p, b, "Squaw", pot, "gioco")
+		"freccia", "colporapido":
+			var l := [b]
+			while c >= 0 and armed() and cariche(p) >= 1:
+				var altro := (da_qui(p, false) if t == "freccia" else a_tiro(p)).filter(func(q): return not (q in l))
+				if altro.is_empty():
+					break
+				var o := opz_g(altro)
+				o.append({"k": "no", "t": "Basta così", "sola": true})
+				var r := await chiedi(p, "potenzia_g", Dati.nome(t), "Paghi 1 carica per un altro bersaglio?", o, 1, 1, img)
+				if r[0] == "no":
+					break
+				await paga(p, 1)
+				l.append(int(r[0].substr(1)))
+			for q in l:
+				if not dentro(q) or not dentro(p):
+					continue
+				if t == "colporapido":
+					await colpo(p, q, {"carta": c, "nome": Dati.nome(t), "ostile": 1.0, "fuga": true, "solo": l.size() == 1})
+				else:
+					_ostile(p, q, .9)
+					if not await evita(q, p, c, t, l.size() == 1) and not await _rispondi_bang(q, p, "Freccia", "Scarta un BANG! o perdi 1 punto vita.", c):
+						S["carta_colpo"] = c
+						await danno(q, 1, p)
+						S["carta_colpo"] = -1
+						S["t"]["colpiti"][q] = true
+						if S["t"]["colpiti"].size() >= 2:
+							S["t"]["fatti"]["banda"] = true
+		"flintlock":
+			var pot := c >= 0 and await _potenzia(p, c, 2, "se il colpo è annullato la riprendi in mano")
+			var o := {"carta": c, "nome": Dati.nome(t), "ostile": 1.0, "fuga": true, "solo": true}
+			await colpo(p, b, o)
+			if pot and o.get("salvo", false) and dentro(p):
+				riprendi_carta(p, c)
+		"carovana":
+			pesca(p, 2 + await _quante_volte(p, c, 2, 9, "carta"))
+			dico("%s pesca con la Carovana." % nome(p))
+		"goccetto":
+			await cura(p, 1 + await _quante_volte(p, c, 3, S["g"][p]["max"] - S["g"][p]["vita"] - 1, "punto vita"))
+		"ricarica":
+			await carica(p, 3, "Ricarica")
+		"ruggine":
+			for q in altri:
+				if not dentro(q) or await evita(q, p, c, t):
+					continue
+				var n := 0
+				_ostile(p, q, .3)
+				if S["g"][q]["car"] > 0:
+					S["g"][q]["car"] -= 1
+					n += 1
+				for x in S["g"][q]["gioco"].duplicate():
+					if S["car"].has(x):
+						n += 1
+						if Dati.tipo(x) == "bomba":
+							await _bomba(q, x, 1)
+						else:
+							usa_carica(q, x, 1)
+				S["g"][p]["car"] = min(4, S["g"][p]["car"] + n)
+			dico("%s raccoglie le cariche degli altri." % nome(p))
+			await fantasmi()
+		"prossima":
+			pesca(p, 1)
+			if treno():
+				await _treno_avanza(p)
+		"tuttovapore":
+			if treno():
+				S["tr"]["pos"] = S["tr"]["st"].size() - 1
+				await _muovi_treno()
+				var l: String = Dati.J["loco"][S["tr"]["loco"]]["n"]
+				var r := await chiedi(p, "vapore", "A tutto vapore", "L'effetto della Locomotiva %s: lo annulli o lo raddoppi?" % l, [{"k": "0", "t": "Annullato"}, {"k": "2", "t": "Raddoppiato"}], 1, 1, "o_" + S["tr"]["loco"])
+				await _capolinea(p, int(r[0]), true)
+		"serbatoio":
+			if treno() and not S["tr"]["vag"].is_empty():
+				var l: Array = S["tr"]["vag"]
+				var i := 0
+				if l.size() > 1:
+					var r := await chiedi(p, "emporio", "Serbatoio", "Quale Vagone prendi?", _opz_img(l), 1, 1, img)
+					i = l.find(int(r[0].substr(1)))
+				await _prendi_vagone(p, i)
+		"ricercatissimi":
+			pesca(p, 1)
+			for q in tutti:
+				if dentro(q) and not await evita(q, p, c, t):
+					var x := await estrai(q, "Ricercatissimi", func(x): return seme(x) != "P", img)
+					if x >= 0 and seme(x) == "P":
+						await danno(q, 1, p if q != p else -1)
+		"scambio":
+			_ostile(p, b, .4)
+			if await evita(b, p, c, t, true):
+				return true
+			var l := _scambi(p, b)
+			if l.is_empty():
+				return true
+			var mie := []
+			for x in l:
+				if not (x[0] in mie):
+					mie.append(x[0])
+			var a: int = mie[0]
+			if mie.size() > 1:
+				var r := await chiedi(p, "cedi", "Scambio", "Quale tua carta dai a %s?" % nome(b), _opz_img(mie), 1, 1, img)
+				a = int(r[0].substr(1))
+			var sue := l.filter(func(x): return x[0] == a).map(func(x): return x[1])
+			var s: int = sue[0]
+			if sue.size() > 1:
+				var r := await chiedi(p, "quale", "Scambio", "Quale carta prendi a %s?" % nome(b), _opz_img(sue), 1, 1, img)
+				s = int(r[0].substr(1))
+			_scambia(p, b, a, s)
+			dico("%s scambia %s con %s di %s." % [nome(p), Dati.nome(Dati.tipo(a)), Dati.nome(Dati.tipo(s)), nome(b)])
+			await mostra("ruba", {"p": p, "a": b, "c": s, "t": "%s scambia %s con %s" % [nome(p), Dati.nome(Dati.tipo(a)), Dati.nome(Dati.tipo(s))]}, 2.0)
+		"saccosoldi":
+			var x: String = S["t"].get("copia", "")
+			dico("Il Sacco di soldi copia %s." % Dati.nome(x))
+			if x == "bang":
+				await colpo(p, b, {"carta": c, "nome": "Sacco di soldi", "ostile": 1.0, "fuga": true, "solo": true})
+			elif x != "":
+				await effetto(p, x, c, b)
+		"rapinatreno":
+			_ostile(p, b, 1.0)
+			if await evita(b, p, c, t, true):
+				return true
+			for x in S["g"][b]["gioco"].duplicate():
+				if not dentro(b) or not dentro(p):
+					break
+				if not (x in S["g"][b]["gioco"]):
+					continue
+				var r := await chiedi(b, "rapina", "Rapina al treno", "%s: la scarti o ti fai sparare un BANG!?" % Dati.nome(Dati.tipo(x)), [{"k": "scarto", "t": "La scarto", "x": x}, {"k": "bang", "t": "Mi faccio sparare"}], 1, 1, Dati.img(x))
+				if r[0] == "scarto":
+					butta(b, x)
+					dico("%s lascia %s ai rapinatori." % [nome(b), Dati.nome(Dati.tipo(x))])
+					await fantasmi()
+				else:
+					await colpo(p, b, {"nome": "Rapina al treno", "marrone": false})
+		"coltello":
+			await colpo(p, b, {"carta": c, "nome": Dati.nome(t), "ostile": 1.0, "fuga": true, "solo": true})
+			if dentro(p):
+				var x := await estrai(p, "Revolver a coltello", func(x): return Dati.valore(x) >= 11, img)
+				if x >= 0 and Dati.valore(x) >= 11:
+					riprendi_carta(p, c)
+		"vcirco":
+			for q in altri:
+				var l: Array = S["g"][q]["gioco"].filter(func(x): return not (Dati.tipo(x) in NON_SCAMBIO) or S["g"][q]["gioco"].size() == 1)
+				if l.is_empty() or not dentro(q):
+					continue
+				var x: int = l[0]
+				if l.size() > 1:
+					var r := await chiedi(q, "cedi", "Vagone del circo", "Scarta una tua carta in gioco.", _opz_img(l), 1, 1, img)
+					x = int(r[0].substr(1))
+				_ostile(p, q, .3)
+				butta(q, x)
+				_rimborso(p, q, x)
+				dico("%s scarta %s." % [nome(q), Dati.nome(Dati.tipo(x))])
+			await fantasmi()
+		_:
+			return false
+	return true
+
+# ------------------------------------------------------------------ Leggende e Imprese
+## le altre Leggende a cui si puo' togliere un punto vita
+func _rivali(p: int) -> Array:
+	return da_qui(p, false).filter(func(q): return S["g"][q]["leg"] and carne(q) and S["g"][q]["vita"] > (0 if le(p, "slab") else 1))
+
+## l'Impresa e' in tavola e p, in questo turno, puo' ancora farla (o rivendicarla)
+func _impresa_utile(p: int, k: String) -> bool:
+	var g: Dictionary = S["g"][p]
+	if not leggende() or not g["vivo"] or S["t"].get("impresa", false):
+		return false
+	for x in S["imp"]:
+		if x["k"] == k:
+			return (not _rivali(p).is_empty() or le(p, "willy")) if g["leg"] else (g["fama"] > 0 and not x["s"].has(p))
+	return false
+
+func _impresa_fatta(p: int, k: String) -> bool:
+	var g: Dictionary = S["g"][p]
+	var m: Array = g["mano"]
+	match k:
+		"compagnia": return m.any(func(c): return Dati.tipo(c) in S["t"]["tipi"])
+		"collo": return m.any(func(c): return Dati.tipo(c) == "birra")
+		"azzardo": return m.any(func(c): return Dati.tipo(c) == "bang")
+		"frontiera": return true
+		"mille": return not _coppia_mille(p).is_empty()
+		"senzanome": return carne(p) and g["vita"] > 1
+		"eroe": return g["gioco"].any(func(c): return Dati.bordo(Dati.tipo(c)) == "b" and not (Dati.tipo(c) in NON_SCAMBIO))
+	return S["t"]["fatti"].has(k)
+
+func _coppia_mille(p: int) -> Array:
+	var m: Array = S["g"][p]["mano"]
+	for a in m:
+		if Dati.tipo(a) == "mancato":
+			for b in m:
+				if b != a and seme(b) == seme(a):
+					return [a, b]
+	return []
+
+func _compi(p: int, k: String, b: int, sparo := false) -> void:
+	var g: Dictionary = S["g"][p]
+	var n: String = Dati.J["imp"][k]["n"]
+	S["t"]["impresa"] = true
+	var via := []
+	match k:
+		"compagnia": via = g["mano"].filter(func(c): return Dati.tipo(c) in S["t"]["tipi"])
+		"collo": via = g["mano"].filter(func(c): return Dati.tipo(c) == "birra")
+		"azzardo": via = g["mano"].filter(func(c): return Dati.tipo(c) == "bang")
+		"eroe": via = g["gioco"].filter(func(c): return Dati.bordo(Dati.tipo(c)) == "b" and not (Dati.tipo(c) in NON_SCAMBIO))
+	if not via.is_empty():
+		var c: int = via[0]
+		if via.size() > 1:
+			var r := await chiedi(p, "scarta", n, "Quale carta scarti?", _opz_carte(via), 1, 1, "i_" + k)
+			c = int(r[0].substr(1))
+		butta(p, c)
+	elif k == "frontiera":
+		for c in g["mano"].duplicate():
+			butta(p, c)
+	elif k == "mille":
+		await mostra("carte", {"p": p, "l": _coppia_mille(p), "t": "%s mostra due carte dello stesso seme" % nome(p)}, 2.4)
+	elif k == "senzanome":
+		await danno(p, 1, -1, true)
+	if not dentro(p):
+		return
+	if g["leg"]:
+		dico("%s rivendica l'Impresa «%s»." % [nome(p), n])
+		await mostra("evento", {"img": "i_" + k, "t": "%s rivendica un'Impresa" % nome(p)}, 2.2)
+		if sparo:
+			await colpo(p, b, {"nome": "Willy the Kid", "ostile": 1.0, "arma": true, "img": "l_willy"})
+		elif b >= 0:
+			_ostile(p, b, 1.0)
+			await danno(b, 1, p, true)
+	else:
+		dico("%s compie l'Impresa «%s»!" % [nome(p), n])
+		await mostra("evento", {"img": "i_" + k, "t": "%s compie un'Impresa!" % nome(p)}, 2.4)
+		await _fama(p, k, 2)
+	suzy()
+	await fantasmi()
+
+func _fama(p: int, k: String, n: int) -> void:
+	var g: Dictionary = S["g"][p]
+	n = min(n, g["fama"])
+	g["fama"] -= n
+	for x in S["imp"]:
+		if x["k"] == k:
+			x["s"][p] = n
+	if g["fama"] == 0 and not g["leg"] and g["vivo"]:
+		g["leg"] = true
+		dico("%s diventa una Leggenda!" % nome(p))
+		await mostra("evento", {"img": "l_" + g["pers"], "t": "%s diventa una Leggenda!" % nome(p)}, 4.0)
+
+func _nuova_impresa() -> void:
+	if S["impm"].is_empty():
+		S["impm"] = mescola(S["imps"])
+		S["imps"] = []
+	if not S["impm"].is_empty():
+		S["imp"].append({"k": S["impm"].pop_back(), "s": {}})
+
+## a fine turno: Imprese appena compiute, oppure ci si vanta di una
+func _fine_imprese(p: int) -> void:
+	var g: Dictionary = S["g"][p]
+	if not g["vivo"] or S["t"].get("impresa", false):
+		return
+	var o := []
+	for x in S["imp"]:
+		if S["t"]["fatti"].has(x["k"]) and _impresa_utile(p, x["k"]):
+			if g["leg"] and _rivali(p).is_empty():
+				continue
+			o.append({"k": x["k"], "t": Dati.J["imp"][x["k"]]["n"], "img": "i_" + x["k"]})
+	if not o.is_empty():
+		o.append({"k": "no", "t": "No"})
+		var r := await chiedi(p, "impresa", "Fine del turno", "Vuoi %s una di queste Imprese?" % ("rivendicare" if g["leg"] else "compiere"), o)
+		if r[0] != "no":
+			var b := -1
+			if g["leg"]:
+				b = await _chi(p, _rivali(p), Dati.J["imp"][r[0]]["n"], "Quale Leggenda perde 1 punto vita?", "i_" + r[0])
+			await _compi(p, r[0], b)
+			return
+	if g["leg"] or g["fama"] <= 0:
+		return
+	# vantarsi: si scopre un'Impresa nuova e si mette 1 segnalino Fama
+	_nuova_impresa()
+	if S["imp"].size() > 4:
+		var m := -1
+		for x in S["imp"]:
+			m = max(m, _somma(x["s"]))
+		var l: Array = S["imp"].filter(func(x): return _somma(x["s"]) == m)
+		var via: String = l[0]["k"]
+		if l.size() > 1:
+			var r := await chiedi(p, "togli", "Troppe Imprese", "Le più famose sono pari: quale togli?", l.map(func(x): return {"k": x["k"], "t": Dati.J["imp"][x["k"]]["n"], "img": "i_" + x["k"]}))
+			via = r[0]
+		S["imp"] = S["imp"].filter(func(x): return x["k"] != via)
+		S["imps"].append(via)
+	o = []
+	for x in S["imp"]:
+		if not x["s"].has(p):
+			o.append({"k": x["k"], "t": Dati.J["imp"][x["k"]]["n"], "img": "i_" + x["k"]})
+	if o.is_empty():
+		return
+	o.append({"k": "no", "t": "Resto modesto"})
+	var r := await chiedi(p, "vanta", "Vàntati di un'Impresa", "Non ne hai compiute: scegline una e mettici 1 segnalino Fama.", o)
+	if r[0] != "no":
+		dico("%s si vanta di «%s»." % [nome(p), Dati.J["imp"][r[0]]["n"]])
+		await _fama(p, r[0], 1)
+
+func _somma(s: Dictionary) -> int:
+	var n := 0
+	for k in s:
+		n += s[k]
+	return n
+
 # ================================================================== stato per i telefoni
 func pubblico() -> Dictionary:
 	var gg := []
 	for p in S["n"]:
 		var g: Dictionary = S["g"][p]
 		var d := {"n": g["nome"], "s": g["slot"], "b": 1 if g["bot"] else 0, "p": g["pers"], "v": g["vita"], "m": g["max"], "h": g["mano"].size(), "j": g["gioco"], "e": g["equip"], "o": g["pep"],
-			"r": g["ruolo"] if g["scoperto"] else "", "w": 1 if dentro(p) else 0, "f": 1 if g["fant"] or g["ombra"] else 0}
+			"r": ruolo_visto(p) if g["scoperto"] else "", "w": 1 if dentro(p) else 0, "f": 2 if g["ombra"] and ombre() else (1 if g["fant"] or g["ombra"] else 0)}
+		if armed():
+			d["k"] = g["car"]
+			var cc := {}
+			for c in g["gioco"]:
+				if S["car"].has(c):
+					cc[str(c)] = S["car"][c]
+			if not cc.is_empty():
+				d["cc"] = cc
+		if leggende():
+			d["fa"] = g["fama"]
+			d["lg"] = 1 if g["leg"] else 0
 		if g["pers"] == "vera" and g["copia"] != "":
 			d["x"] = [g["copia"]]
 		elif not g["extra"].is_empty():
@@ -2377,8 +3799,15 @@ func pubblico() -> Dictionary:
 		if g["vivo"] and S["fase"] != "ruoli":
 			d["a"] = portata(p)
 		gg.append(d)
-	return {"g": gg, "ord": S["ordine"], "turno": S["turno"], "fase": S["fase"], "ev": S["evento"], "wws": S["wws"], "sc": S["scarti"].slice(-1), "mz": S["mazzo"].size(), "eqf": S["eqf"],
+	var altro := {}
+	if treno():
+		altro["tr"] = {"st": S["tr"]["st"], "pos": S["tr"]["pos"], "vag": S["tr"]["vag"], "loco": S["tr"]["loco"]}
+	if leggende():
+		altro["imp"] = S["imp"].map(func(x): return {"k": x["k"], "s": x["s"].keys().map(func(q): return [q, x["s"][q]])})
+	var d := {"g": gg, "ord": S["ordine"], "turno": S["turno"], "fase": S["fase"], "ev": S["evento"], "wws": S["wws"], "sc": S["scarti"].slice(-1), "mz": S["mazzo"].size(), "eqf": S["eqf"],
 		"scena": S["scena"], "log": S["log"].slice(-14), "att": in_attesa(), "vince": S["vince"], "vincono": S["vincono"], "motivo": S["motivo"], "tf": S.get("titolo_fine", ""), "banco": S["banco"], "esp": S["esp"], "giro": S["giro"], "seme": S["seme"]}
+	d.merge(altro)
+	return d
 
 func segreto(p: int) -> Dictionary:
 	var g: Dictionary = S["g"][p]

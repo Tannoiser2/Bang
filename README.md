@@ -25,10 +25,14 @@ Si gioca qui: https://tannoiser2.github.io/Bang/
 | Wild West Show | 10 eventi, 8 personaggi |
 | Gold Rush | 24 equipaggiamenti, pepite, 8 personaggi |
 | La valle delle ombre | 16 carte, 8 personaggi |
+| Armed & Dangerous | 28 carte (13 arancioni), 8 personaggi, cariche |
+| La grande rapina al treno | 16 carte, 16 Vagoni, 13 stazioni, 2 Locomotive, 8 personaggi |
+| Leggende | 16 personaggi a due lati, 16 Imprese, segnalini Fama |
+| Pistoleri ombra | variante di Gold Rush: gli eliminati tornano nel loro turno |
 | Carte promo | 5 personaggi, 2 eventi |
 
-Non ci sono ancora: Armed & Dangerous, La grande rapina al treno (nel modulo mancano le sue 16 carte da gioco), i pistoleri
-ombra di Gold Rush, i personaggi Leggenda.
+Scelte fatte dove il regolamento non è esplicito: le cariche per Al Preacher e Mexicali Kid si possono pagare anche dalle carte;
+quelle della Bomba non si spendono; per Black Jack leggendario le figure valgono 10 e l'Asso 11.
 
 ## Com'è fatto
 

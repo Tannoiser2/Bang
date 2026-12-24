@@ -27,15 +27,24 @@ function su(el, f) { if (el) el.addEventListener('click', (e) => { e.stopPropaga
 function atto(k, v) { return rete.push(`${RADICE}/${codice}/acts`, { s: slot, k, v: String(v ?? '') }); }
 function nomeImg(n) {
   const k = n.slice(2);
-  return { p_: () => D.pers[k].n, e_: () => D.eventi[k].n, g_: () => D.equip[k].n, r_: () => D.ruoli[k].n, d_: () => '' }[n.slice(0, 2)]?.() ?? D.tipi[tipo(Number(n.slice(1)))].n;
+  return { p_: () => D.pers[k].n, e_: () => D.eventi[k].n, g_: () => D.equip[k].n, r_: () => D.ruoli[k].n, s_: () => D.staz[k].n, o_: () => D.loco[k].n, i_: () => D.imp[k].n, l_: () => D.pers[k].n + ', la Leggenda', d_: () => '' }[n.slice(0, 2)]?.() ?? D.tipi[tipo(Number(n.slice(1)))].n;
 }
 function descrImg(n) {
   const k = n.slice(2);
-  const f = { p_: () => D.pers[k].d, e_: () => D.eventi[k].d, g_: () => `${D.equip[k].d} Costa ${D.equip[k].c} pepite.`, r_: () => D.ruoli[k].d, d_: () => '' }[n.slice(0, 2)];
+  const f = { p_: () => D.pers[k].d, e_: () => D.eventi[k].d, g_: () => `${D.equip[k].d} Costa ${D.equip[k].c} pepite.`, r_: () => D.ruoli[k].d, s_: () => D.staz[k].d, o_: () => D.loco[k].d, i_: () => D.imp[k].d, l_: () => D.leg[k], d_: () => '' }[n.slice(0, 2)];
   if (f) return f();
   const t = D.tipi[tipo(Number(n.slice(1)))];
-  return t.d + ({ m: '', b: ' Resta in gioco davanti a te.', v: ' Resta in gioco: si usa dal turno dopo.' }[t.b]);
+  if (D.mazzo[Number(n.slice(1))][3] === 'vagoni') {
+    const i = S?.tr?.vag.indexOf(Number(n.slice(1))) ?? -1; const st = i >= 0 ? stazione(i) : '';
+    return t.d + (i < 0 ? ' Vale come carta blu.' : (st ? ` È a ${D.staz[st].n}: ${D.staz[st].d.toLowerCase()}` : ' Non è ancora davanti a una stazione.'));
+  }
+  return t.d + ({ m: '', a: ' Resta in gioco con 3 cariche.', b: ' Resta in gioco davanti a te.', v: ' Resta in gioco: si usa dal turno dopo.' }[t.b]);
 }
+
+const stazione = (i) => S.tr.st[S.tr.pos - 1 - i] || '';
+const ritratto = (g) => im('f_' + (g.lg ? 'l_' : '') + g.p);
+const figura = (g) => (g.lg ? 'l_' : 'p_') + g.p;
+const abil = (g) => (g.lg ? D.leg[g.p] : D.pers[g.p].d);
 
 // ------------------------------------------------------------------ ingresso
 function schermataCodice(msg = '') {
@@ -73,7 +82,7 @@ function sala() {
   su($('[data-k="via"]'), () => atto('via', ''));
   su($('#reg'), apriRegole);
 }
-const NOMI_ESP = { dodge: 'Dodge City', noon: 'Mezzogiorno di fuoco', pugno: 'Per un pugno di carte', wws: 'Wild West Show', gold: 'Gold Rush', valle: 'La valle delle ombre', promo: 'Carte promo' };
+const NOMI_ESP = { dodge: 'Dodge City', noon: 'Mezzogiorno di fuoco', pugno: 'Per un pugno di carte', wws: 'Wild West Show', gold: 'Gold Rush', valle: 'La valle delle ombre', armed: 'Armed & Dangerous', rapina: 'Rapina al treno', leggende: 'Leggende', ombre: 'Pistoleri ombra', promo: 'Carte promo' };
 
 // ------------------------------------------------------------------ partita
 const domanda = () => (mio && mio.q && mio.q.id !== inviata ? mio.q : null);
@@ -88,7 +97,7 @@ function rispondi(c) {
 }
 function mosse(d) {
   if (!d || d.tipo !== 'turno' || !sel) return [];
-  return d.opz.filter((o) => (sel.c !== undefined ? o.c === sel.c : o.k === sel.k));
+  return d.opz.filter((o) => (sel.c !== undefined ? o.c === sel.c : (sel.im ? o.img === sel.im && o.c === undefined : o.k === sel.k)));
 }
 function vitaHtml(g) { let s = ''; for (let i = 0; i < g.m; i++) s += `<img src="${im(i < g.v ? 't_vita' : 't_vuota')}" alt="">`; return `<span class="vita">${s}</span>`; }
 
@@ -102,11 +111,26 @@ function bersagliAttivi(d) {
 function giocatore(p, mira) {
   const g = S.g[p]; const r = g.r || (p === io ? mio?.r : '');
   const cg = [...g.j.map(ic), ...g.e.map((e) => 'g_' + e)];
-  return `<div class="g ${S.turno === p ? 'turno' : ''} ${g.w ? '' : 'morto'} ${mira[p] ? 'mira' : ''}" data-p="${p}"><img class="f" src="${im('f_' + g.p)}" alt="">
+  return `<div class="g ${S.turno === p ? 'turno' : ''} ${g.w ? '' : 'morto'} ${mira[p] ? 'mira' : ''}" data-p="${p}"><img class="f" src="${ritratto(g)}" alt="">
     <div class="d"><div class="n" style="padding-right:${r ? 24 : 0}px">${esc(g.n)}</div>
-    <div class="riga" style="padding-right:${r ? 24 : 0}px">${g.f ? 'FANTASMA' : (g.w ? vitaHtml(g) : 'ELIMINATO')}${mio?.d?.[p] ? `<span class="dist">dist. ${mio.d[p]}</span>` : ''}</div>
-    <div class="riga"><span class="m"><img src="${im('d_gioco')}" alt="">${g.h}</span>${S.esp.includes('gold') ? `<span class="m"><img src="${im('t_pepita')}" alt="">${g.o}</span>` : ''}<span class="cg">${cg.map((n) => `<img src="${im(n)}" alt="">`).join('')}</span></div></div>
+    <div class="riga" style="padding-right:${r ? 24 : 0}px">${g.f ? (g.f === 2 ? 'OMBRA' : 'FANTASMA') : (g.w ? vitaHtml(g) : 'ELIMINATO')}${mio?.d?.[p] ? `<span class="dist">dist. ${mio.d[p]}</span>` : ''}</div>
+    <div class="riga"><span class="m"><img src="${im('d_gioco')}" alt="">${g.h}</span>${S.esp.includes('gold') ? `<span class="m"><img src="${im('t_pepita')}" alt="">${g.o}</span>` : ''}${segni(p, g)}<span class="cg">${cg.map((n) => `<img src="${im(n)}" alt="">`).join('')}</span></div></div>
     ${r ? `<img class="r" src="${im('r_' + r)}" alt="">` : ''}</div>`;
+}
+// cariche sul personaggio e segnalini Fama
+function segni(p, g) {
+  return `${g.k ? `<span class="m"><img src="${im('t_carica')}" alt="">${g.k}</span>` : ''}${g.fa !== undefined && !g.lg ? `<span class="m"><img src="${im('t_fama' + (p % 8))}" alt="">${g.fa}</span>` : ''}`;
+}
+// il treno e le Imprese: una riga di figure da toccare
+function campo(d) {
+  const att = (n) => d?.tipo === 'turno' && d.opz.some((o) => o.img === n && o.c === undefined);
+  let h = '';
+  if (S.tr) {
+    h += `<div class="lo" data-t="o_${S.tr.loco}" style="background-image:url(${im('o_' + S.tr.loco)})"></div>`;
+    h += S.tr.vag.map((c, i) => { const st = stazione(i); const n = ic(c); return `<div class="vg ${att(n) ? 'puo' : ''} ${sel?.im === n ? 'su' : ''}" data-t="${n}"><i style="background-image:url(${im(n)})"></i><span>${st ? esc(D.staz[st].n) : 'in arrivo'}</span></div>`; }).join('');
+  }
+  if (S.imp) h += S.imp.map((x) => { const n = 'i_' + x.k; return `<div class="ip ${att(n) ? 'puo' : ''} ${sel?.im === n ? 'su' : ''}" data-t="${n}" style="background-image:url(${im(n)})">${x.s.some(([q]) => Number(q) === io) ? `<img src="${im('t_fama' + (io % 8))}" alt="">` : ''}</div>`; }).join('');
+  return h ? `<div class="campo">${h}</div>` : '';
 }
 function statoTesto() {
   if (S.vince) return S.tf;
@@ -126,20 +150,20 @@ function partita() {
   if (!d && S.att.length && !S.vince) stx = att.length === 1 ? `${S.g[att[0]].n} sta decidendo` : (att.length ? `${att.length} giocatori stanno decidendo` : stx);
   const ev = [S.ev, S.wws].filter(Boolean);
   let h = `<div class="testa"><img class="logo" src="${im('logo')}" alt="BANG!"><div class="stato">${esc(statoTesto())}</div><button id="reg">REGOLE</button></div>
-    <div class="altri ${altri.length > 4 ? 'molti' : ''}">${altri.map((p) => giocatore(p, mira)).join('')}</div>
+    <div class="altri ${altri.length > 4 ? 'molti' : ''}">${altri.map((p) => giocatore(p, mira)).join('')}</div>${campo(d)}
     <div class="scena">${simg && viva ? `<img class="cx" data-z="${simg}" src="${im(simg)}" alt="">` : ''}<div class="tx"><b>${esc(stx)}</b>${S.log.slice(-4, -1).reverse().map((l) => `<span>${esc(l)}</span>`).join('')}</div>
     ${ev.length ? `<div class="ev">${ev.map((e) => `<img data-z="e_${e}" src="${im('e_' + e)}" alt="">`).join('')}</div>` : ''}</div>`;
   if (io >= 0 && mio) {
     const cg = [...g.j.map((c) => [ic(c), c]), ...g.e.map((e) => ['g_' + e, -1])];
-    h += `<div class="io-box ${S.turno === io ? 'turno' : ''} ${mira[io] ? 'mira' : ''}" data-io="1"><img class="f" data-z="p_${g.p}" src="${im('f_' + g.p)}" alt=""><div class="d"><b>${esc(D.pers[g.p].n)}</b>${g.f ? '<span>FANTASMA</span>' : (g.w ? vitaHtml(g) : '<span>ELIMINATO</span>')}
-      <span>Portata ${g.a || 1}${S.esp.includes('gold') ? ` <img src="${im('t_pepita')}" alt=""> ${g.o}` : ''}</span></div><div class="cg">${cg.map(([n, c]) => `<img data-g="${c}" data-n="${n}" src="${im(n)}" alt="">`).join('')}</div><button id="ruolo">RUOLO</button></div>`;
+    h += `<div class="io-box ${S.turno === io ? 'turno' : ''} ${mira[io] ? 'mira' : ''}" data-io="1"><img class="f" data-z="${figura(g)}" src="${ritratto(g)}" alt=""><div class="d"><b>${esc(D.pers[g.p].n)}</b>${g.f ? `<span>${g.f === 2 ? 'OMBRA' : 'FANTASMA'}</span>` : (g.w ? vitaHtml(g) : '<span>ELIMINATO</span>')}
+      <span>Portata ${g.a || 1}${S.esp.includes('gold') ? ` <img src="${im('t_pepita')}" alt=""> ${g.o}` : ''}${segni(io, g)}</span></div><div class="cg">${cg.map(([n, c]) => `<img data-g="${c}" data-n="${n}" src="${im(n)}" alt="">`).join('')}${cg.map(([, c], i) => (g.cc?.[c] ? `<b class="cb" data-i="${i}">${g.cc[c]}</b>` : '')).join('')}</div><button id="ruolo">RUOLO</button></div>`;
     if (d) {
       let tit = d.tit; let tx = d.t;
       if (d.tipo === 'turno') {
         const l = mosse(d); tx = 'Tocca una carta per giocarla.';
         if (sel && l.length) {
           tit = sel.c !== undefined ? D.tipi[tipo(sel.c)].n : (l[0].img ? nomeImg(l[0].img) : l[0].t);
-          tx = Object.keys(mira).length ? 'Tocca un bersaglio in rosso.' : (sel.c !== undefined ? D.tipi[tipo(sel.c)].d : l[0].t);
+          tx = Object.keys(mira).length ? 'Tocca un bersaglio in rosso.' : (sel.c !== undefined ? D.tipi[tipo(sel.c)].d : (sel.im ? descrImg(sel.im) : l[0].t));
           if (l.length > 1 && !op) tx = 'Come la usi?';
         }
       }
@@ -152,7 +176,8 @@ function partita() {
   disponi(d);
   tutti('.g', app, (el) => su(el, () => { const p = Number(el.dataset.p); if (mira[p]) rispondi([mira[p]]); else apriGiocatore(p); }));
   if (mira[io]) su($('.io-box'), () => rispondi([mira[io]]));
-  tutti('[data-z]', app, (el) => su(el, () => { if (el.dataset.z.startsWith('p_') && mira[io]) { rispondi([mira[io]]); return; } apriCarta(el.dataset.z); }));
+  tutti('[data-z]', app, (el) => su(el, () => { if (/^[pl]_/.test(el.dataset.z) && el.classList.contains('f') && mira[io]) { rispondi([mira[io]]); return; } apriCarta(el.dataset.z); }));
+  tutti('.campo [data-t]', app, (el) => su(el, () => { const n = el.dataset.t; if (el.classList.contains('puo') && sel?.im !== n) { suona('tocca'); sel = { im: n }; op = ''; disegna(); } else apriCarta(n); }));
   su($('#reg'), apriRegole);
   su($('#ruolo'), () => { finestra = velRuolo; velRuolo(); });
 }
@@ -180,7 +205,9 @@ function comandi(d) {
 function disponi(d) {
   const m = $('.mano'); if (!m) return;
   const W = m.clientWidth; const n = mio.h.length; const H = window.innerHeight;
-  const ch = Math.round(Math.min(H * (H < 740 ? 0.25 : 0.27), W * 0.62, 330)); m.style.setProperty('--ch', ch + 'px');
+  let ch = Math.round(Math.min(H * (H < 740 ? 0.25 : 0.27), W * 0.62, 330)); m.style.setProperty('--ch', ch + 'px');
+  const troppo = app.scrollHeight - app.clientHeight;      // tavolo affollato: si stringe la mano, mai lo schermo che scorre
+  if (troppo > 0) { ch = Math.max(84, ch - troppo - 1); m.style.setProperty('--ch', ch + 'px'); }
   const cw = ch * 420 / 653; const passo = n > 1 ? Math.min(cw + 8, (W - cw) / (n - 1)) : 0; const x0 = (W - (passo * (n - 1) + cw)) / 2;
   tutti('.c', m, (el) => {
     const c = Number(el.dataset.c); const i = mio.h.indexOf(c); el.style.left = `${x0 + i * passo}px`; el.style.zIndex = i;
@@ -197,6 +224,7 @@ function disponi(d) {
     if (puo) el.classList.add('puo'); if (sel?.c === c && c >= 0 || scelte.includes('c' + c)) el.classList.add('scelta');
     su(el, () => (puo ? tocca(d, c, true) : apriCarta(el.dataset.n)));
   });
+  cg.querySelectorAll('.cb').forEach((el) => { el.style.left = `${Number(el.dataset.i) * gp + 2}px`; });
   tutti('.com button', app, (b) => su(b, () => {
     const k = b.dataset.k;
     if (b.dataset.a === 'fai') rispondi([k]);
@@ -236,14 +264,14 @@ function griglia(l, larg = 0) {
 function apriGiocatore(p) {
   finestra = () => {
     const g = S.g[p]; const r = g.r || (p === io ? mio?.r : '');
-    const l = [`p_${g.p}`, ...(g.x || []).map((x) => 'p_' + x), ...(r ? ['r_' + r] : []), ...(g.hh || []).map(ic), ...g.j.map(ic), ...g.e.map((e) => 'g_' + e)];
-    velo.innerHTML = `<h2 class="o">${esc(g.n)}</h2><p>${esc(D.pers[g.p].n)}: ${esc(D.pers[g.p].d)}</p>${griglia(l.map((n) => `<div data-z="${n}"><img src="${im(n)}" alt=""></div>`))}<div class="piede"><button class="rosso" id="ch">CHIUDI</button></div>`;
+    const l = [figura(g), ...(g.x || []).map((x) => 'p_' + x), ...(r ? ['r_' + r] : []), ...(g.hh || []).map(ic), ...g.j.map(ic), ...g.e.map((e) => 'g_' + e)];
+    velo.innerHTML = `<h2 class="o">${esc(g.n)}</h2><p>${esc(D.pers[g.p].n)}: ${esc(abil(g))}</p>${griglia(l.map((n) => `<div data-z="${n}"><img src="${im(n)}" alt=""></div>`))}<div class="piede"><button class="rosso" id="ch">CHIUDI</button></div>`;
     tutti('[data-z]', velo, (e) => su(e, () => apriCarta(e.dataset.z))); su($('#ch'), chiudi); velo.onclick = chiudi;
   };
   finestra();
 }
 function velRuolo() {
-  velo.innerHTML = `<h2 class="o">Il tuo segreto</h2><div class="due"><img src="${im('r_' + mio.r)}" alt=""><img src="${im('p_' + S.g[io].p)}" alt=""></div>
+  velo.innerHTML = `<h2 class="o">Il tuo segreto</h2><div class="due"><img src="${im('r_' + mio.r)}" alt=""><img src="${im(figura(S.g[io]))}" alt=""></div>
     <div class="perg"><p>${esc(CONSIGLI[mio.r])}</p></div><div class="piede"><button class="rosso" id="ch">NASCONDI</button></div>`;
   su($('#ch'), chiudi); velo.onclick = chiudi;
 }

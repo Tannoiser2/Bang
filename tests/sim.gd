@@ -107,21 +107,41 @@ func _controlla(m: Motore) -> String:
 	if S["vince"] != "" or not S["banco"].is_empty():
 		return ""
 	var v := {}
+	var vg := {}
+	var nv := 0
 	var n := 0
+	for c in S["car"]:
+		if S["car"][c] < 1 or S["car"][c] > 4:
+			return "cariche su una carta"
+	if m.riserva() < 0:
+		return "troppe cariche"
 	for l in [S["mazzo"], S["scarti"]]:
 		for c in l:
 			v[c] = true
 			n += 1
 	for g in S["g"]:
+		if g["car"] < 0 or g["car"] > 4 or g["fama"] < 0:
+			return "cariche o fama"
 		for c in g["mano"] + g["gioco"]:
+			if m.vagone(c):
+				vg[c] = true
+				nv += 1
+				continue
 			v[c] = true
 			n += 1
-		if g["vita"] > g["max"] or (g["vivo"] and g["vita"] <= 0 and S["dom"].all(func(x): return x == null or x["tipo"] != "morte" and x["tipo"] != "scarta" and x["tipo"] != "lemonade" and x["tipo"] != "estrai")) and S["fase"] != "ruoli":
+		if g["vita"] > g["max"] or (g["vivo"] and g["vita"] <= 0 and S["dom"].all(func(x): return x == null or x["tipo"] != "morte" and x["tipo"] != "scarta" and x["tipo"] != "lemonade" and x["tipo"] != "estrai" and x["tipo"] != "rotola")) and S["fase"] != "ruoli":
 			return "vita %d/%d" % [g["vita"], g["max"]]
 		if not g["vivo"] and not g["fant"] and not g["ombra"] and not g["mano"].is_empty():
 			return "un morto ha carte"
 		if g["pep"] < 0:
 			return "pepite negative"
+	if m.treno():
+		for l in [S["tr"]["mz"], S["tr"]["vag"]]:
+			for c in l:
+				vg[c] = true
+				nv += 1
+		if vg.size() != nv or nv > 16 or nv < 14:
+			return "vagoni %d %d" % [nv, vg.size()]
 	if v.size() != n:
 		return "carte doppie"
 	var tot := 0
@@ -130,7 +150,7 @@ func _controlla(m: Motore) -> String:
 			tot += 1
 	var fuori := 0
 	for d in S["dom"]:
-		if d != null and d["tipo"] in ["kit", "estrai"]:
+		if d != null and d["tipo"] in ["kit", "estrai", "mappa"]:
 			fuori = 4
 	if n > tot or n < tot - fuori:
 		return "carte %d su %d" % [n, tot]

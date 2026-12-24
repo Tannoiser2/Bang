@@ -227,6 +227,10 @@ func nome_img(i: String) -> String:
 		"e_": return Dati.J["eventi"][k]["n"]
 		"g_": return Dati.J["equip"][k]["n"]
 		"r_": return Dati.J["ruoli"][k]["n"]
+		"s_": return Dati.J["staz"][k]["n"]
+		"o_": return Dati.J["loco"][k]["n"]
+		"i_": return Dati.J["imp"][k]["n"]
+		"l_": return Dati.J["pers"][k]["n"] + ", la Leggenda"
 		"d_": return ""
 	return Dati.nome(Dati.tipo(int(i.substr(1))))
 
@@ -237,9 +241,13 @@ func descrizione(i: String) -> String:
 		"e_": return Dati.J["eventi"][k]["d"]
 		"g_": return Dati.J["equip"][k]["d"] + "\n\nCosto: %d pepite" % int(Dati.J["equip"][k]["c"])
 		"r_": return Dati.J["ruoli"][k]["d"]
+		"s_": return "Per prendere il Vagone che si trova qui: " + Dati.J["staz"][k]["d"].substr(0, 1).to_lower() + Dati.J["staz"][k]["d"].substr(1)
+		"o_": return Dati.J["loco"][k]["d"]
+		"i_": return "Impresa. " + Dati.J["imp"][k]["d"]
+		"l_": return Dati.J["leg"][k]
 		"d_": return ""
 	var t := Dati.tipo(int(i.substr(1)))
-	return Dati.J["tipi"][t]["d"] + {"m": "", "b": "\n\nCarta blu: resta in gioco davanti a te.", "v": "\n\nCarta verde: resta in gioco e si usa a partire dal turno seguente."}[Dati.bordo(t)]
+	return Dati.J["tipi"][t]["d"] + {"m": "", "b": "\n\nCarta blu: resta in gioco davanti a te.", "v": "\n\nCarta verde: resta in gioco e si usa a partire dal turno seguente.", "a": "\n\nCarta arancione: resta in gioco con 3 cariche. Quando finiscono si scarta."}[Dati.bordo(t)] if not t.begins_with("v") or Dati.MAZZO[int(i.substr(1))][3] != "vagoni" else Dati.J["tipi"][t]["d"] + "\n\nVagone: vale come carta blu, ma non va mai in mano."
 
 func _menu() -> void:
 	fondo("deserto", .12)
@@ -324,11 +332,16 @@ func _sala() -> void:
 	riga("Il gioco base c'è sempre. Per la prima partita basta quello.", rx + 36, y + 90, rw - 72, 24, Color(INCH, .75))
 	var ey := y + 118
 	var bh := 104.0
-	var eh: float = min(92.0, (h - 118 - bh - 100) / 7)
+	var rr := ceili(Dati.ESPANSIONI.size() / 2.0)
+	var eh: float = min(104.0, (h - 118 - bh - 100) / rr)
+	var ew := (rw - 60 - 12) / 2
+	var ii := 0
 	var info := {"dodge": ["p_belle", "40 carte e 15 personaggi: carte verdi, 3 e 8 giocatori"], "noon": ["e_mezzogiorno", "Un evento nuovo a ogni giro dello Sceriffo"], "pugno": ["e_pugnodicarte", "Altri 15 eventi, ancora più cattivi"],
-		"wws": ["e_wildwest", "Eventi dalle Diligenze e 8 personaggi"], "gold": ["g_setaccio", "Pepite, equipaggiamenti e 8 personaggi"], "valle": ["f_flower", "16 carte e 8 personaggi"], "promo": ["f_johnny", "5 personaggi e 2 eventi speciali"]}
+		"wws": ["e_wildwest", "Eventi dalle Diligenze e 8 personaggi"], "gold": ["g_setaccio", "Pepite, equipaggiamenti e 8 personaggi"], "valle": ["f_flower", "16 carte e 8 personaggi"], "promo": ["f_johnny", "5 personaggi e 2 eventi speciali"],
+		"armed": ["f_ringo", "28 carte, 8 personaggi e le cariche"], "rapina": ["o_ironhorse", "Un treno da assaltare, 16 carte"], "leggende": ["f_l_bart", "Imprese e personaggi leggendari"], "ombre": ["r_ombra_f", "Gli eliminati tornano nel loro turno"]}
 	for e in Dati.ESPANSIONI:
-		var r := Rect2(rx + 30, ey, rw - 60, eh - 8)
+		var r := Rect2(rx + 30 + (ii % 2) * (ew + 12), ey + int(ii / 2.0) * eh, ew, eh - 8)
+		ii += 1
 		var si: bool = e in main.esp
 		var su := zona(r, "x" + e, func(): main.cambia_esp(e))
 		scatola(r, Color(.98, .9, .7, .95) if si else Color(0, 0, 0, .1 if su else .05), ROSSO if si else Color(INCH, .35), 4 if si else 2, 8)
@@ -338,11 +351,14 @@ func _sala() -> void:
 		if im.begins_with("f_"):
 			draw_texture_rect(t, Rect2(r.position + Vector2(10, 6), Vector2(qh, qh)), false)
 		else:
-			draw_texture_rect_region(t, Rect2(r.position + Vector2(10, 6), Vector2(qh, qh)), Rect2(70, 155, 280, 280))
-		riga(Dati.NOMI_ESP[e], r.position.x + qh + 28, r.position.y + r.size.y * .34, rw - qh - 230, 32, INCH, ft)
-		riga(info[e][1], r.position.x + qh + 28, r.position.y + r.size.y * .72, rw - qh - 230, 22, Color(INCH, .8))
-		riga("IN GIOCO" if si else "fuori", r.end.x - 130, r.get_center().y, 112, 24, ROSSO if si else Color(INCH, .5), fb, 2)
-		ey += eh
+			draw_texture_rect_region(t, Rect2(r.position + Vector2(10, 6), Vector2(qh, qh)), Rect2(70, 155, 280, 280) if e != "rapina" else Rect2(70, 330, 230, 230))
+		riga(Dati.NOMI_ESP[e], r.position.x + qh + 22, r.position.y + r.size.y * .34, ew - qh - 62, 27, INCH, ft)
+		testo(info[e][1], Rect2(r.position.x + qh + 22, r.position.y + r.size.y * .52, ew - qh - 36, r.size.y * .46), 20, Color(INCH, .85))
+		var qq := Rect2(r.end.x - 34, r.position.y + 10, 22, 22)
+		scatola(qq, CREMA, INCH, 2, 4)
+		if si:
+			scatola(qq.grow(-5), ROSSO, ROSSO, 0, 2)
+	ey += rr * eh
 	_spunta(Rect2(rx + 30, ey + 4, (rw - 76) / 2, 54), "Scelta fra 2 personaggi", main.due, "due", main.cambia_due)
 	_spunta(Rect2(rx + 46 + (rw - 76) / 2, ey + 4, (rw - 76) / 2, 54), "Ritmo: " + ["calmo", "normale", "veloce"][main.ritmo], true, "rit", main.cambia_ritmo, false)
 	var n := gg.size()
@@ -444,7 +460,8 @@ func _impagina(c: Dictionary, cw: float, hh: float) -> Array:
 			h = alt(b["t"], cw, 27) + 14
 		var serve := h
 		if b["k"] == "h" and i + 1 < bl.size():      # un titolo non resta mai da solo in fondo
-			serve += 110 if not bl[i + 1].has("c") else 262
+			var dopo: Dictionary = bl[i + 1]
+			serve += 262.0 if dopo.has("c") else max(110.0, alt(dopo.get("p", dopo.get("l", dopo.get("h", ""))), cw, 27) + 14)
 		if y + serve > hh and y > 0:
 			col += 1
 			y = 0
@@ -461,10 +478,10 @@ func _impagina(c: Dictionary, cw: float, hh: float) -> Array:
 func _elenco_carte() -> Array:
 	var l := []
 	var visti := {}
-	if esp_carte in ["base", "dodge", "valle"]:
+	if esp_carte in ["base", "dodge", "valle", "armed", "rapina"]:
 		for i in Dati.MAZZO.size():
 			var t := Dati.tipo(i)
-			if Dati.MAZZO[i][3] == esp_carte and not visti.has(t):
+			if (Dati.MAZZO[i][3] == esp_carte or (esp_carte == "rapina" and Dati.MAZZO[i][3] == "vagoni")) and not visti.has(t):
 				visti[t] = true
 				l.append(Dati.img(i))
 	for k in Dati.J["pers"]:
@@ -477,8 +494,19 @@ func _elenco_carte() -> Array:
 	if esp_carte == "gold":
 		for k in Dati.J["equip"]:
 			l.append("g_" + k)
+	if esp_carte == "rapina":
+		for k in Dati.J["staz"]:
+			l.append("s_" + k)
+		l.append_array(["o_ironhorse", "o_leland"])
+	if esp_carte == "leggende":
+		for k in Dati.J["leg"]:
+			l.append("l_" + k)
+		for k in Dati.J["imp"]:
+			l.append("i_" + k)
+	if esp_carte == "ombre":
+		l = ["r_ombra_v", "r_ombra_f"]
 	if esp_carte == "base":
-		for k in Dati.J["ruoli"]:
+		for k in ["sceriffo", "vice", "fuorilegge", "rinnegato"]:
 			l.append("r_" + k)
 	return l
 
@@ -490,12 +518,12 @@ func _carte() -> void:
 	riga("Le carte", 240, 66, 500, 58, CREMA, ft, 0, true)
 	bottone(Rect2(W - 230, 34, 200, 64), "CHIUDI", "ind", main.chiudi_libro, "", true, 26)
 	var tt := ["base"] + Dati.ESPANSIONI
-	var tw := (W - 60) / tt.size()
+	var tw := (W - 60) / 6
 	for i in tt.size():
 		var e: String = tt[i]
-		bottone(Rect2(30 + i * tw, 128, tw - 10, 56), "Gioco base" if e == "base" else Dati.NOMI_ESP[e], "t" + e, func(): esp_carte = e; pagina = 0, "rosso" if e == esp_carte else "", true, 22)
+		bottone(Rect2(30 + (i % 6) * tw, 126 + int(i / 6.0) * 56, tw - 10, 50), "Gioco base" if e == "base" else Dati.NOMI_ESP[e], "t" + e, func(): esp_carte = e; pagina = 0, "rosso" if e == esp_carte else "", true, 22)
 	var l := _elenco_carte()
-	var area := Rect2(30, 204, W - 60, H - 204 - 90)
+	var area := Rect2(30, 246, W - 60, H - 246 - 90)
 	var righe := 2 if area.size.y < 1000 else 3
 	var ch := area.size.y / righe - 12
 	var cw := ch * 420 / 653
