@@ -3,6 +3,7 @@
   "sottotitolo": "sparatoria con ruoli segreti",
   "descrizione": "Il party game western di Emiliano Sciarra: lo Sceriffo contro Fuorilegge e Rinnegato, con i Vice che lo proteggono in segreto. La TV fa da tavolo e ognuno gioca dal telefono con il QR code; si può giocare anche da soli contro il computer o con amici lontani. Carte originali tradotte in italiano, con Dodge City, Mezzogiorno di fuoco, Per un pugno di carte, Wild West Show, Gold Rush e La valle delle ombre. Tutorial guidato.",
   "online": true,
+  "smartphone": true,
   "sezione": "conversione",
   "ordine": 199,
   "generi": ["Party"],
