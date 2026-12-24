@@ -1,0 +1,1261 @@
+[
+{
+"t": "In breve",
+"b": [
+{
+"p": "BANG! è una sparatoria all'italiana, in stile spaghetti western, per 4-7 giocatori (da 3 a 8 con le regole di Dodge City). Ognuno ha un ruolo segreto e un personaggio famoso del vecchio West."
+},
+{
+"c": [
+"r_sceriffo",
+"r_vice",
+"r_fuorilegge",
+"r_rinnegato"
+]
+},
+{
+"h": "Che cosa devi fare"
+},
+{
+"l": "Sceriffo: è l'unico che gioca a ruolo scoperto. Deve eliminare tutti i Fuorilegge e il Rinnegato."
+},
+{
+"l": "Vice: aiuta e protegge lo Sceriffo, a ogni costo. Vince insieme a lui, anche da eliminato."
+},
+{
+"l": "Fuorilegge: devono uccidere lo Sceriffo. Vincono tutti insieme, ma non si fanno scrupoli a eliminarsi fra loro per la ricompensa."
+},
+{
+"l": "Rinnegato: vuole diventare il nuovo Sceriffo. Deve restare l'ultimo in gioco, eliminando lo Sceriffo per ultimo."
+},
+{
+"h": "Come si gioca"
+},
+{
+"p": "A turno, in senso orario, si pescano 2 carte, se ne giocano quante si vuole e si scartano quelle di troppo. Con i BANG! si spara a chi è a portata, con i Mancato! ci si salva. Chi resta senza punti vita è eliminato e mostra il suo ruolo."
+},
+{
+"p": "Il bello è capire chi sta con chi: guarda chi spara a chi, e fidati poco."
+}
+]
+},
+{
+"t": "Preparazione",
+"b": [
+{
+"h": "I ruoli"
+},
+{
+"p": "Si distribuiscono coperti, in base al numero di giocatori. Lo Sceriffo si scopre subito, gli altri tengono segreto il proprio."
+},
+{
+"l": "3 giocatori: Vice, Fuorilegge, Rinnegato, tutti scoperti (vedi Dodge City)."
+},
+{
+"l": "4 giocatori: Sceriffo, Rinnegato, 2 Fuorilegge."
+},
+{
+"l": "5 giocatori: Sceriffo, Rinnegato, 2 Fuorilegge, 1 Vice."
+},
+{
+"l": "6 giocatori: Sceriffo, Rinnegato, 3 Fuorilegge, 1 Vice."
+},
+{
+"l": "7 giocatori: Sceriffo, Rinnegato, 3 Fuorilegge, 2 Vice."
+},
+{
+"l": "8 giocatori: Sceriffo, 2 Rinnegati, 3 Fuorilegge, 2 Vice."
+},
+{
+"h": "I personaggi"
+},
+{
+"p": "Ognuno riceve un personaggio scoperto. I proiettili sulla carta dicono i suoi punti vita, cioè quante volte può essere colpito, e anche quante carte può tenere in mano a fine turno. L'abilità vale per tutta la partita."
+},
+{
+"p": "Se nella sala è attiva la «Scelta fra 2 personaggi», ognuno ne riceve due e ne tiene uno."
+},
+{
+"p": "Lo Sceriffo ha 1 punto vita in più del suo personaggio, e può arrivare fino a quel massimo."
+},
+{
+"h": "Le carte"
+},
+{
+"p": "Si mescola il mazzo e ognuno riceve tante carte coperte quanti sono i suoi punti vita. Comincia lo Sceriffo."
+},
+{
+"c": [
+"p_bart",
+"p_rose",
+"p_paul"
+]
+}
+]
+},
+{
+"t": "Il turno",
+"b": [
+{
+"p": "Ogni turno ha tre fasi. Prima ancora si controllano la Dinamite e poi la Prigione, se le hai davanti."
+},
+{
+"h": "1. Pescare"
+},
+{
+"p": "Peschi le prime 2 carte del mazzo. Quando il mazzo finisce si rimescolano gli scarti."
+},
+{
+"h": "2. Giocare"
+},
+{
+"p": "Puoi giocare tutte le carte che vuoi, anche nessuna, con tre soli limiti:"
+},
+{
+"l": "un solo BANG! per turno (il limite vale solo per la carta BANG!, non per le altre carte con lo stesso simbolo);"
+},
+{
+"l": "davanti a te non puoi avere due carte con lo stesso nome;"
+},
+{
+"l": "puoi avere una sola arma: se ne giochi un'altra, scarti quella vecchia."
+},
+{
+"h": "3. Scartare"
+},
+{
+"p": "Alla fine del turno puoi tenere in mano al massimo tante carte quanti sono i punti vita che hai in quel momento: le altre le scarti a tua scelta."
+},
+{
+"h": "I colori delle carte"
+},
+{
+"l": "Bordo marrone: si gioca, fa il suo effetto e si scarta."
+},
+{
+"l": "Bordo blu: si mette davanti a te (la Prigione davanti a un altro) e l'effetto dura finché resta lì."
+},
+{
+"l": "Bordo verde (Dodge City): si mette davanti a te e si scarta per usarla, ma mai nello stesso turno in cui l'hai giocata."
+},
+{
+"c": [
+"c000",
+"c042",
+"c091"
+]
+},
+{
+"p": "Le carte davanti ai giocatori si dicono «in gioco»: possono essere prese con Panico! o scartate con Cat Balou."
+},
+{
+"p": "Si gioca solo nel proprio turno. Fanno eccezione i Mancato! (e le carte simili) quando ti sparano, i BANG! per rispondere a Indiani! e Duello, e la Birra quando stai per morire."
+}
+]
+},
+{
+"t": "Distanza e portata",
+"b": [
+{
+"p": "La distanza fra due giocatori è il numero minimo di posti che li separa, contando in senso orario o antiorario. Chi ti siede accanto è a distanza 1, quello dopo a 2, e così via. Gli eliminati non contano: quando qualcuno esce, gli altri si avvicinano."
+},
+{
+"h": "Che cosa cambia la distanza"
+},
+{
+"l": "Mirino e Binocolo: vedi gli altri a distanza -1."
+},
+{
+"l": "Mustang e Riparo: gli altri ti vedono a distanza +1."
+},
+{
+"l": "Rose Doolan e Paul Regret hanno questi effetti sempre attivi, e si sommano alle carte."
+},
+{
+"l": "La distanza non scende mai sotto 1."
+},
+{
+"c": [
+"c060",
+"c012",
+"c092",
+"c103"
+]
+},
+{
+"h": "Le armi"
+},
+{
+"p": "L'arma dice fin dove puoi sparare con un BANG!. Senza carte usi la Colt .45, che arriva a distanza 1. Le armi non cambiano la distanza, solo la portata."
+},
+{
+"c": [
+"c002",
+"c030",
+"c037",
+"c052"
+]
+},
+{
+"l": "Volcanic: portata 1, ma quanti BANG! vuoi per turno."
+},
+{
+"l": "Schofield: portata 2."
+},
+{
+"l": "Remington: portata 3."
+},
+{
+"l": "Rev. Carabine: portata 4."
+},
+{
+"l": "Winchester: portata 5."
+},
+{
+"h": "Esempio"
+},
+{
+"p": "Anna vuole sparare a Carlo, seduto due posti più in là: le serve un'arma di portata 2. Se ha un Mirino lo vede a distanza 1 e basta la Colt. Se però Carlo ha un Mustang torna a distanza 2."
+},
+{
+"p": "Panico! funziona solo a distanza 1: contano Mirino e Mustang, non le armi. Quando giochi, l'app ti fa toccare solo i bersagli validi e scrive la distanza di ognuno."
+}
+]
+},
+{
+"t": "Sparare e salvarsi",
+"b": [
+{
+"c": [
+"c000",
+"c011",
+"c042",
+"c017"
+]
+},
+{
+"h": "BANG!"
+},
+{
+"p": "Scegli un giocatore a portata della tua arma. Se non annulla il colpo perde 1 punto vita. Il BANG! si scarta in ogni caso."
+},
+{
+"h": "Mancato!"
+},
+{
+"p": "Chi è bersaglio di un colpo può giocare subito un Mancato!, anche se non è il suo turno. Si annullano solo i colpi diretti a sé."
+},
+{
+"h": "Barile"
+},
+{
+"p": "Quando ti sparano, prima di decidere «estrai!»: se esce Cuori il colpo ti manca. Se no, puoi ancora giocare un Mancato!. Jourdonnais ha un Barile sempre attivo: con un Barile vero ha due tentativi."
+},
+{
+"h": "Birra"
+},
+{
+"p": "Nel tuo turno ti fa recuperare 1 punto vita, senza superare quelli iniziali. Fuori turno si può giocare solo quando ricevi il colpo che ti toglie l'ultimo punto vita. Se il danno è più grande servono abbastanza Birre da tornare almeno a 1."
+},
+{
+"p": "Esempio: con 2 punti vita la Dinamite te ne toglie 3. Con 2 Birre resti in vita con 1 punto, con una sola sei eliminato."
+},
+{
+"p": "Quando restano solo 2 giocatori la Birra non ha effetto. Il Saloon non salva mai fuori turno."
+},
+{
+"h": "Slab the Killer"
+},
+{
+"p": "Contro i suoi BANG! servono due Mancato!. Un Barile riuscito vale come uno."
+}
+]
+},
+{
+"t": "Le carte base",
+"b": [
+{
+"p": "Il mazzo base ha 80 carte. Fra parentesi, quante ce ne sono di ogni tipo."
+},
+{
+"l": "BANG! (25): Spara a un giocatore a portata della tua arma: perde 1 punto vita, a meno che non annulli il colpo. Se ne può giocare uno solo per turno."
+},
+{
+"l": "Mancato! (12): Annulla un colpo diretto contro di te. Si gioca fuori dal proprio turno."
+},
+{
+"l": "Birra (6): Recuperi 1 punto vita. Si può giocare anche fuori turno, quando stai perdendo l'ultimo punto vita. Non ha effetto se siete rimasti in due."
+},
+{
+"l": "Panico! (4): Prendi una carta a un giocatore a distanza 1: a caso dalla mano, oppure a scelta fra quelle in gioco."
+},
+{
+"l": "Cat Balou (4): Fai scartare una carta a un giocatore qualsiasi: a caso dalla mano, oppure a scelta fra quelle in gioco."
+},
+{
+"l": "Diligenza (2): Peschi 2 carte."
+},
+{
+"l": "Wells Fargo (1): Peschi 3 carte."
+},
+{
+"l": "Gatling (1): Spari un colpo a tutti gli altri giocatori, a qualsiasi distanza."
+},
+{
+"l": "Duello (3): Sfidi un giocatore qualsiasi: a turno, cominciando da lui, scartate un BANG!. Il primo che non lo fa perde 1 punto vita."
+},
+{
+"l": "Indiani! (2): Tutti gli altri giocatori scartano un BANG! o perdono 1 punto vita. Mancato! e Barile non servono."
+},
+{
+"l": "Emporio (2): Si scoprono tante carte quanti sono i giocatori: a turno, cominciando da te, ognuno ne prende una."
+},
+{
+"l": "Saloon (1): Tutti i giocatori recuperano 1 punto vita. Non salva dalla morte fuori turno."
+},
+{
+"l": "Prigione (3): Si gioca davanti a un altro giocatore (mai lo Sceriffo). All'inizio del suo turno «estrae!»: con Cuori scappa, altrimenti salta il turno. La Prigione si scarta in ogni caso."
+},
+{
+"l": "Dinamite (1): La metti davanti a te. All'inizio di ogni turno chi ce l'ha «estrae!»: con Picche da 2 a 9 esplode e perde 3 punti vita, altrimenti la passa a sinistra."
+},
+{
+"l": "Barile (2): Quando ti sparano puoi «estrarre!»: con Cuori il colpo ti manca."
+},
+{
+"l": "Mirino (1): Vedi gli altri giocatori a distanza diminuita di 1."
+},
+{
+"l": "Mustang (2): Gli altri ti vedono a distanza aumentata di 1."
+},
+{
+"l": "Volcanic (2): Arma di portata 1. Puoi giocare quanti BANG! vuoi nel tuo turno."
+},
+{
+"l": "Schofield (3): Arma di portata 2."
+},
+{
+"l": "Remington (1): Arma di portata 3."
+},
+{
+"l": "Rev. Carabine (1): Arma di portata 4."
+},
+{
+"l": "Winchester (1): Arma di portata 5."
+},
+{
+"h": "Per essere precisi"
+},
+{
+"l": "Gatling, Indiani! e Duello non sono carte BANG!: non contano per il limite di uno per turno."
+},
+{
+"l": "Nel Duello non si possono usare Mancato! e Barile. I BANG! scartati nel Duello non contano nel limite."
+},
+{
+"l": "Contro la Gatling valgono Mancato! e Barile, contro gli Indiani! no."
+},
+{
+"l": "Con Panico! e Cat Balou scegli: una carta a caso dalla mano, oppure una precisa fra quelle in gioco."
+},
+{
+"l": "La Prigione non si può giocare sullo Sceriffo. Chi è in Prigione può ancora essere colpito e può difendersi."
+},
+{
+"l": "La Dinamite non è colpa di nessuno: se elimina un Fuorilegge non c'è ricompensa."
+}
+]
+},
+{
+"t": "Estrarre!",
+"b": [
+{
+"p": "Alcune carte (Barile, Prigione, Dinamite) mostrano un seme e un effetto. Chi le usa deve «estrarre!»: scopre la prima carta del mazzo, la scarta e guarda il seme e il valore in basso a sinistra."
+},
+{
+"c": [
+"c042",
+"c070",
+"c074"
+]
+},
+{
+"l": "Barile: con Cuori il colpo ti manca."
+},
+{
+"l": "Prigione: con Cuori scappi e giochi normalmente, altrimenti salti il turno. La Prigione si scarta comunque."
+},
+{
+"l": "Dinamite: con Picche da 2 a 9 esplode e perdi 3 punti vita, altrimenti passa al giocatore alla tua sinistra."
+},
+{
+"p": "I valori vanno da 2 a 10, poi J, Q, K e A."
+},
+{
+"p": "Se hai davanti sia la Dinamite sia la Prigione, controlli prima la Dinamite."
+},
+{
+"h": "Chi cambia le estrazioni"
+},
+{
+"l": "Lucky Duke scopre due carte e sceglie quella che preferisce."
+},
+{
+"l": "Il Ferro di cavallo (Gold Rush) fa scoprire una carta in più."
+},
+{
+"l": "John Pain (Wild West Show) si prende in mano la carta estratta da chiunque, se ha meno di 6 carte."
+},
+{
+"p": "Nell'app l'estrazione è automatica: la carta si gira al centro del tavolo, con la cornice verde se va bene e rossa se va male."
+}
+]
+},
+{
+"t": "Eliminare e vincere",
+"b": [
+{
+"h": "Quando qualcuno è eliminato"
+},
+{
+"p": "Chi perde l'ultimo punto vita, se non si salva con una Birra, è eliminato: mostra il suo ruolo e scarta tutte le carte, in mano e in gioco."
+},
+{
+"l": "Chi elimina un Fuorilegge pesca 3 carte dal mazzo, anche se è Fuorilegge anche lui."
+},
+{
+"l": "Se lo Sceriffo elimina un Vice, scarta tutte le carte che ha in mano e in gioco."
+},
+{
+"h": "Fine della partita"
+},
+{
+"l": "Se muore lo Sceriffo: vince il Rinnegato se è l'unico rimasto in gioco, altrimenti vincono i Fuorilegge."
+},
+{
+"l": "Se muoiono tutti i Fuorilegge e il Rinnegato: vincono lo Sceriffo e i suoi Vice."
+},
+{
+"h": "Due casi da ricordare"
+},
+{
+"p": "I Fuorilegge sono tutti morti ma il Rinnegato è vivo: si continua, e adesso è lui il nemico della Legge."
+},
+{
+"p": "Lo Sceriffo muore quando i Fuorilegge sono già tutti eliminati, ma sono vivi sia un Vice sia il Rinnegato: vincono i Fuorilegge, a costo della vita. Per questo il Rinnegato deve lasciare lo Sceriffo per ultimo."
+},
+{
+"c": [
+"r_fuorilegge",
+"r_rinnegato"
+]
+}
+]
+},
+{
+"t": "Personaggi base",
+"b": [
+{
+"p": "Il numero fra parentesi sono i punti vita."
+},
+{
+"l": "Bart Cassidy (4): Ogni volta che perde un punto vita, pesca una carta. Vale per ogni punto vita perso."
+},
+{
+"l": "Black Jack (4): Mostra la seconda carta che pesca. Se è Cuori o Quadri, pesca una carta in più."
+},
+{
+"l": "Calamity Janet (4): Può usare i BANG! come Mancato! e viceversa. Un Mancato! usato come BANG! conta per il limite di uno per turno."
+},
+{
+"l": "El Gringo (3): Ogni volta che viene ferito da un giocatore, pesca una carta dalla mano di quel giocatore. Una carta per ogni punto vita. La Dinamite non vale."
+},
+{
+"l": "Jesse Jones (4): Può pescare la prima carta dalla mano di un giocatore. A caso; la seconda viene dal mazzo."
+},
+{
+"l": "Jourdonnais (4): Quando è bersaglio di un BANG!, può «estrarre!»: con Cuori, il colpo lo manca. Si somma a un Barile vero."
+},
+{
+"l": "Kit Carlson (4): Guarda le prime tre carte del mazzo e sceglie le 2 da pescare. La terza torna in cima al mazzo."
+},
+{
+"l": "Lucky Duke (4): Ogni volta che «estrae!», scopre due carte e ne sceglie una."
+},
+{
+"l": "Paul Regret (3): Tutti lo vedono a distanza aumentata di 1. Si somma al Mustang."
+},
+{
+"l": "Pedro Ramirez (4): Può pescare la prima carta dalla pila degli scarti. La seconda viene sempre dal mazzo."
+},
+{
+"l": "Rose Doolan (4): Vede tutti a distanza diminuita di 1. Si somma al Mirino."
+},
+{
+"l": "Sid Ketchum (4): Può scartare 2 carte per recuperare un punto vita. Anche più volte di fila, e anche per salvarsi quando sta morendo."
+},
+{
+"l": "Slab the Killer (4): Servono 2 Mancato! per annullare i suoi BANG!. Vale solo per le carte BANG!."
+},
+{
+"l": "Suzy Lafayette (4): Appena rimane senza carte in mano, pesca una carta."
+},
+{
+"l": "Vulture Sam (4): Quando un giocatore viene eliminato, prende in mano tutte le sue carte. Quelle in mano e quelle in gioco."
+},
+{
+"l": "Willy the Kid (4): Può giocare quanti BANG! vuole nel suo turno."
+}
+]
+},
+{
+"t": "Dodge City",
+"b": [
+{
+"p": "Aggiunge 40 carte e 15 personaggi, da mescolare a quelli base, e permette di giocare in 3 e in 8."
+},
+{
+"h": "Le carte verdi"
+},
+{
+"p": "Si mettono davanti a te e si scartano per usarle, a partire dal turno di chi gioca dopo di te. Solo quelle con il simbolo Mancato! si usano fuori turno. Contano come carte in gioco."
+},
+{
+"c": [
+"c118",
+"c116",
+"c088"
+]
+},
+{
+"h": "Scartare un'altra carta"
+},
+{
+"p": "Springfield, Rag Time, Rissa, Whisky e Tequila si giocano scartando anche un'altra carta a scelta dalla mano."
+},
+{
+"h": "Le carte nuove"
+},
+{
+"l": "Schivata (2): Vale come un Mancato!, poi peschi 1 carta."
+},
+{
+"l": "Pugno (1): Un colpo a un giocatore a distanza 1. Non conta come il BANG! del turno."
+},
+{
+"l": "Springfield (1): Scarta anche un'altra carta: un colpo a un giocatore qualsiasi, a ogni distanza."
+},
+{
+"l": "Rag Time (1): Scarta anche un'altra carta: prendi una carta a un giocatore qualsiasi."
+},
+{
+"l": "Rissa (1): Scarta anche un'altra carta: tutti gli altri giocatori perdono una carta, scelta da te (dalla mano o in gioco)."
+},
+{
+"l": "Whisky (1): Scarta anche un'altra carta: recuperi 2 punti vita."
+},
+{
+"l": "Tequila (1): Scarta anche un'altra carta: un giocatore a tua scelta (anche tu) recupera 1 punto vita."
+},
+{
+"l": "Binocolo (1): Vedi gli altri giocatori a distanza diminuita di 1."
+},
+{
+"l": "Riparo (1): Gli altri ti vedono a distanza aumentata di 1."
+},
+{
+"l": "Placca di ferro (2): Scartala per un Mancato!."
+},
+{
+"l": "Sombrero (1): Scartalo per un Mancato!."
+},
+{
+"l": "Cappello (1): Scartalo per un Mancato!."
+},
+{
+"l": "Bibbia (1): Scartala per un Mancato!, poi peschi 1 carta."
+},
+{
+"l": "Borraccia (1): Scartala nel tuo turno: recuperi 1 punto vita."
+},
+{
+"l": "Can-Can (1): Scartalo nel tuo turno: fai scartare una carta a un giocatore qualsiasi."
+},
+{
+"l": "Conestoga (1): Scartala nel tuo turno: prendi una carta a un giocatore qualsiasi."
+},
+{
+"l": "Pony Express (1): Scartalo nel tuo turno: peschi 3 carte."
+},
+{
+"l": "Howitzer (1): Scartalo nel tuo turno: un colpo a tutti gli altri giocatori."
+},
+{
+"l": "Pepperbox (1): Scartalo nel tuo turno: un colpo a un giocatore a portata della tua arma."
+},
+{
+"l": "Derringer (1): Scartalo nel tuo turno: un colpo a un giocatore a distanza 1, poi peschi 1 carta."
+},
+{
+"l": "Pugnale (1): Scartalo nel tuo turno: un colpo a un giocatore a distanza 1."
+},
+{
+"l": "Fucile da caccia (1): Scartalo nel tuo turno: un colpo a un giocatore qualsiasi, a ogni distanza."
+},
+{
+"p": "Il mazzo ha anche altre copie di carte base. Se la Dinamite non esplode passa al primo giocatore a sinistra che non ne ha già una davanti."
+},
+{
+"h": "In 3 giocatori"
+},
+{
+"p": "Ruoli scoperti: il Vice deve uccidere il Rinnegato, il Rinnegato il Fuorilegge, il Fuorilegge il Vice. Comincia il Vice. Vinci subito se elimini di persona la tua preda; se lo fa un altro, vince l'ultimo che resta. Chi elimina qualcuno pesca sempre 3 carte. La Prigione si può giocare su chiunque."
+},
+{
+"h": "In 8 giocatori"
+},
+{
+"p": "Ci sono 2 Rinnegati, ognuno per conto suo: vince solo quello che resta l'ultimo in gioco."
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Vera Custer (3): Per un giro intero ha la stessa abilità di un altro personaggio in gioco a sua scelta. Sceglie all'inizio di ogni suo turno."
+},
+{
+"l": "Belle Star (4): Durante il suo turno le carte in gioco davanti agli altri giocatori non hanno effetto."
+},
+{
+"l": "Tequila Joe (4): Ogni volta che gioca una Birra, recupera 2 punti vita invece di 1. Con le altre carte recupera 1 come tutti."
+},
+{
+"l": "Greg Digger (4): Ogni volta che un altro giocatore viene eliminato, recupera 2 punti vita."
+},
+{
+"l": "Bill Noface (4): Pesca 1 carta, più 1 carta per ogni ferita che ha. Le ferite sono i punti vita persi."
+},
+{
+"l": "Molly Stark (4): Ogni volta che usa una carta della mano fuori dal suo turno, pesca una carta. Vale per Mancato!, Birra e BANG!. Nel Duello pesca solo alla fine."
+},
+{
+"l": "Pixie Pete (3): Pesca 3 carte invece di 2."
+},
+{
+"l": "Sean Mallory (3): Può tenere in mano fino a 10 carte."
+},
+{
+"l": "Doc Holyday (4): Una volta nel suo turno può scartare 2 carte dalla mano per sparare un BANG!. Non conta come il BANG! del turno."
+},
+{
+"l": "Herb Hunter (4): Ogni volta che un altro giocatore viene eliminato, pesca 2 carte in più."
+},
+{
+"l": "Pat Brennan (4): Può pescare una sola carta fra quelle in gioco davanti a un giocatore qualsiasi. In quel caso non pesca altro."
+},
+{
+"l": "Chuck Wengam (4): Durante il suo turno può perdere 1 punto vita per pescare 2 carte. Mai l'ultimo punto vita."
+},
+{
+"l": "José Delgado (4): Due volte nel suo turno può scartare una carta blu dalla mano per pescare 2 carte."
+},
+{
+"l": "Apache Kid (3): Le carte di Quadri giocate dagli altri non hanno effetto su di lui. Nei Duelli non vale."
+},
+{
+"l": "Elena Fuente (3): Può usare qualsiasi carta come Mancato!."
+}
+]
+},
+{
+"t": "Eventi: il mazzo",
+"b": [
+{
+"p": "Mezzogiorno di fuoco e Per un pugno di carte aggiungono un mazzo di eventi. A partire dal suo secondo turno, prima di giocare, lo Sceriffo scopre un nuovo evento: vale per tutti finché non viene coperto dal successivo."
+},
+{
+"c": [
+"e_mezzogiorno",
+"e_pugnodicarte"
+]
+},
+{
+"p": "L'ultima carta del mazzo è sempre Mezzogiorno di fuoco oppure Per un pugno di carte, e resta fino alla fine della partita."
+},
+{
+"p": "Con entrambe le espansioni si mescolano tutti gli eventi, se ne prendono 12 a caso e in fondo si mette una delle due carte finali. In 3 giocatori gli eventi li scopre il Vice."
+},
+{
+"p": "Se lo Sceriffo non c'è più (Wild West Show), gli eventi li scopre il giocatore dopo di lui."
+},
+{
+"p": "«All'inizio del suo turno» vuol dire prima di ogni altra cosa, Dinamite e Prigione comprese."
+},
+{
+"h": "Mezzogiorno di fuoco"
+},
+{
+"l": "Sparatoria: Ogni giocatore può giocare un secondo BANG! nel proprio turno."
+},
+{
+"l": "Città fantasma: Nel loro turno gli eliminati tornano in gioco come fantasmi: pescano 3 carte invece di 2 e non possono morire. Alla fine del turno escono di nuovo."
+},
+{
+"l": "Il sermone: Nel proprio turno nessuno può usare carte BANG!."
+},
+{
+"l": "I Dalton: Quando entrano in gioco, chi ha carte blu davanti a sé ne sceglie una e la scarta."
+},
+{
+"l": "Corsa all'oro: Si gioca in senso antiorario per un giro, sempre a partire dallo Sceriffo. Gli effetti delle carte restano in senso orario."
+},
+{
+"l": "Il dottore: Quando entra in gioco, chi ha meno punti vita fra i giocatori in gioco ne recupera 1."
+},
+{
+"l": "Benedizione: Il seme di tutte le carte è Cuori."
+},
+{
+"l": "Sbornia: Tutti i personaggi perdono le loro abilità speciali."
+},
+{
+"l": "Il treno: Ogni giocatore pesca una carta in più alla fine della fase 1 del suo turno."
+},
+{
+"l": "Sete: Nella fase 1 del suo turno ogni giocatore pesca solo la prima carta e non la seconda."
+},
+{
+"l": "Maledizione: Il seme di tutte le carte è Picche."
+},
+{
+"l": "Il reverendo: Nessuno può giocare carte Birra."
+},
+{
+"l": "Mezzogiorno di fuoco: Ogni giocatore perde 1 punto vita all'inizio del proprio turno."
+},
+{
+"h": "Per un pugno di carte"
+},
+{
+"l": "Liquore forte: Ogni giocatore può saltare la sua fase 1 per recuperare 1 punto vita."
+},
+{
+"l": "Peyote: Invece di pescare, ognuno indovina se il seme della prima carta del mazzo è rosso o nero. Se indovina la tiene e può riprovare, altrimenti passa alla fase 2."
+},
+{
+"l": "Dead Man: Nel suo turno il giocatore eliminato per primo torna in gioco con 2 punti vita e 2 carte."
+},
+{
+"l": "Fratelli di sangue: All'inizio del suo turno ogni giocatore può perdere un punto vita (tranne l'ultimo) per darlo a un giocatore a sua scelta."
+},
+{
+"l": "Vendetta: Alla fine del suo turno ognuno «estrae!»: con Cuori gioca un altro turno (ma non «estrae!» di nuovo)."
+},
+{
+"l": "Rimbalzo: Si possono scartare BANG! contro le carte in gioco davanti a un giocatore: ognuna è scartata, se chi la possiede non gioca un Mancato!."
+},
+{
+"l": "Cecchino: Nel suo turno un giocatore può scartare 2 BANG! insieme contro un avversario: conta come un BANG!, ma si annulla solo con 2 Mancato!."
+},
+{
+"l": "Il giudice: Non si possono giocare carte davanti a sé o ad altri giocatori."
+},
+{
+"l": "Lazo: Le carte in gioco davanti ai giocatori non hanno effetto."
+},
+{
+"l": "Miniera abbandonata: Nella fase 1 si pesca dagli scarti (se finiscono, dal mazzo). Nella fase 3 si scarta coperto in cima al mazzo."
+},
+{
+"l": "Roulette russa: Quando entra in gioco, a partire dallo Sceriffo ognuno scarta un Mancato!. Il primo che non lo fa perde 2 punti vita e la roulette finisce."
+},
+{
+"l": "Agguato: La distanza fra due giocatori qualsiasi è 1. La modificano solo le carte in gioco."
+},
+{
+"l": "Legge del West: Nella fase 1 ognuno mostra la seconda carta che pesca: se può, deve giocarla nella fase 2."
+},
+{
+"l": "Ranch: Alla fine della sua fase 1 ognuno può scartare, una sola volta, quante carte vuole dalla mano per pescarne altrettante."
+},
+{
+"l": "Per un pugno di carte: All'inizio del suo turno il giocatore è bersaglio di tanti BANG! quante sono le carte che ha in mano."
+},
+{
+"p": "Per Rimbalzo e Roulette russa vale qualsiasi carta con il simbolo Mancato!."
+}
+]
+},
+{
+"t": "Wild West Show",
+"b": [
+{
+"p": "Aggiunge 10 eventi e 8 personaggi. Il mazzo resta coperto al centro: quando qualcuno gioca una Diligenza o una Wells Fargo scopre la prima carta, che vale finché non ne esce un'altra. L'ultima carta è sempre Wild West Show e resta fino alla fine."
+},
+{
+"c": [
+"e_wildwest",
+"e_sacagawea",
+"e_resa"
+]
+},
+{
+"h": "Gli eventi"
+},
+{
+"l": "Dorothy Rage: Nel suo turno ogni giocatore può obbligare un altro a giocare una sua carta."
+},
+{
+"l": "Lady Rosa del Texas: Nel suo turno ogni giocatore può scambiare il posto con quello alla sua destra, che salta il suo prossimo turno."
+},
+{
+"l": "Camposanto: All'inizio del loro turno gli eliminati tornano in gioco con 1 punto vita. I loro ruoli si ridanno a caso fra quelli degli eliminati."
+},
+{
+"l": "Miss Susanna: Nel suo turno ogni giocatore deve giocare almeno 3 carte. Se non lo fa, perde 1 punto vita."
+},
+{
+"l": "Darling Valentine: All'inizio del suo turno ogni giocatore scarta le carte in mano e ne pesca altrettante dal mazzo."
+},
+{
+"l": "Gag: I giocatori non possono parlare (ma possono gesticolare, mugugnare...). Chi parla perde 1 punto vita."
+},
+{
+"l": "Sacagawea: Tutti giocano con le carte in mano scoperte (non i ruoli!)."
+},
+{
+"l": "Helena Zontero: Quando entra in gioco «estrai!»: con Cuori o Quadri mescola i ruoli attivi, tranne lo Sceriffo, e ridalli a caso."
+},
+{
+"l": "Resa dei conti: Tutte le carte si possono giocare come BANG!. I BANG! si possono giocare come Mancato!."
+},
+{
+"l": "Wild West Show: L'obiettivo di ogni giocatore diventa: «Rimani l'ultimo in gioco!»."
+},
+{
+"h": "Per essere precisi"
+},
+{
+"l": "Camposanto: chi torna in gioco ci resta anche quando l'evento cambia."
+},
+{
+"l": "Dorothy Rage: si nomina una carta. Se l'altro ce l'ha la gioca come se fosse il suo turno, ma i bersagli li scegli tu. Se non ce l'ha, mostra la mano a tutti."
+},
+{
+"l": "Miss Susanna non vale per chi salta il turno in Prigione."
+},
+{
+"l": "Wild West Show: i ruoli restano gli stessi (niente Prigione allo Sceriffo, 3 carte per ogni Fuorilegge), ma vince solo l'ultimo rimasto."
+},
+{
+"l": "Gag: chi è di turno può segnalare un giocatore che ha parlato. Vale solo per le persone, non per il computer."
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Greygory Deck (4): All'inizio del suo turno può pescare 2 personaggi a caso: ha tutte le loro abilità. I personaggi sono sempre del gioco base. All'inizio di ogni turno può cambiarli tutti e due."
+},
+{
+"l": "Teren Kill (3): Ogni volta che starebbe per essere eliminato «estrae!»: se non è Picche resta a 1 punto vita e pesca 1 carta. Prima può provare con le Birre."
+},
+{
+"l": "Youl Grinner (4): Prima di pescare, chi ha più carte in mano di lui deve dargliene una a sua scelta."
+},
+{
+"l": "Big Spencer (9): Comincia con 5 carte. Non può giocare Mancato!. Può però usare le altre carte che valgono come Mancato!."
+},
+{
+"l": "Lee Van Kliff (4): Nel suo turno può scartare un BANG! per ripetere l'effetto di una carta marrone appena giocata. Una volta sola per ogni carta."
+},
+{
+"l": "Flint Westwood (4): Nel suo turno può scambiare una carta della mano con 2 carte a caso dalla mano di un altro giocatore."
+},
+{
+"l": "John Pain (4): Se ha meno di 6 carte in mano, prende in mano ogni carta appena «estratta!» da un giocatore."
+},
+{
+"l": "Gary Looter (5): Prende tutte le carte in eccesso scartate dagli altri giocatori alla fine del loro turno."
+}
+]
+},
+{
+"t": "Gold Rush",
+"b": [
+{
+"p": "Aggiunge le pepite d'oro, 24 equipaggiamenti e 8 personaggi."
+},
+{
+"c": [
+"g_setaccio",
+"g_ferro",
+"g_bottiglia",
+"g_rhum"
+]
+},
+{
+"h": "Le pepite"
+},
+{
+"p": "Ogni volta che fai perdere punti vita a un altro giocatore, in qualunque modo, prendi 1 pepita per ogni punto. Le pepite si tengono da un turno all'altro e tutti le vedono."
+},
+{
+"h": "Nel tuo turno puoi anche"
+},
+{
+"l": "comprare uno o più equipaggiamenti fra i tre scoperti, pagando il costo in pepite;"
+},
+{
+"l": "far scartare un equipaggiamento a un altro giocatore, pagando il suo costo più 1 pepita;"
+},
+{
+"l": "giocare una Birra per prendere 1 pepita invece di recuperare un punto vita, anche se siete rimasti in due."
+},
+{
+"p": "Gli equipaggiamenti a bordo marrone hanno effetto subito e si scartano. Quelli a bordo nero restano davanti a te: non puoi averne due uguali, e non si possono toccare con Panico!, Cat Balou o carte simili. Un equipaggiamento comprato è subito sostituito da un altro."
+},
+{
+"h": "Gli equipaggiamenti"
+},
+{
+"l": "Cinturone (costa 2): Alla fine del turno puoi tenere in mano fino a 8 carte."
+},
+{
+"l": "Complice (costa 2): Si gioca come Emporio, Duello o Cat Balou."
+},
+{
+"l": "Setaccio (costa 3): Paga 1 pepita per pescare 1 carta dal mazzo (fino a 2 volte per turno)."
+},
+{
+"l": "Stivali (costa 3): Ogni volta che perdi 1 punto vita, pesca 1 carta dal mazzo."
+},
+{
+"l": "Ricercato (costa 2): Giocala su un giocatore. Chi lo elimina pesca 2 carte e prende 1 pepita."
+},
+{
+"l": "Union Pacific (costa 4): Peschi 4 carte."
+},
+{
+"l": "Bottiglia (costa 2): Si gioca come Panico!, Birra o BANG!."
+},
+{
+"l": "Bicchierino (costa 1): Un giocatore a tua scelta (anche tu) recupera 1 punto vita."
+},
+{
+"l": "Zaino (costa 3): Paga 2 pepite per recuperare 1 punto vita."
+},
+{
+"l": "Calumet (costa 3): Le carte di Quadri giocate dagli altri non hanno effetto su di te."
+},
+{
+"l": "Corsa all'oro (costa 5): Il tuo turno finisce. Recuperi tutti i punti vita, poi giochi un altro turno."
+},
+{
+"l": "Rhum (costa 3): «Estrai!» 4 carte: recuperi 1 punto vita per ogni seme diverso."
+},
+{
+"l": "Ferro di cavallo (costa 2): Ogni volta che «estrai!», scopri una carta in più e scegli il risultato."
+},
+{
+"l": "Talismano (costa 3): Ogni volta che perdi 1 punto vita, prendi 1 pepita."
+},
+{
+"l": "Piccone (costa 4): Nella fase 1 del tuo turno peschi 1 carta in più."
+},
+{
+"p": "Stivali e Talismano non valgono per l'ultimo punto vita. Lo Zaino si può usare anche fuori turno, quando stai morendo."
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Jacky Murieta (4): Nel suo turno può pagare 2 pepite per sparare 1 BANG! in più. Anche più volte, se ha le pepite."
+},
+{
+"l": "Don Bell (4): Alla fine del suo turno «estrae!»: con Cuori o Quadri gioca un turno in più. Alla fine del turno in più non «estrae!» di nuovo."
+},
+{
+"l": "Pretty Luzena (4): Una volta per turno può comprare 1 equipaggiamento pagando 1 pepita in meno."
+},
+{
+"l": "Raddie Snake (4): Nel suo turno può scartare 1 pepita per pescare 1 carta dal mazzo (fino a 2 volte)."
+},
+{
+"l": "Dutch Will (4): Pesca 2 carte, ne scarta 1 e prende 1 pepita. Sceglie lui quale scartare."
+},
+{
+"l": "Josh McCloud (4): Può pescare il primo equipaggiamento dal mazzo pagando 2 pepite. Se non può usarlo, lo scarta."
+},
+{
+"l": "Simeon Picos (4): Ogni volta che perde 1 punto vita, prende 1 pepita."
+},
+{
+"l": "Madam Yto (4): Ogni volta che viene giocata una Birra, pesca 1 carta dal mazzo. Anche quando la gioca lei."
+},
+{
+"p": "La variante con i pistoleri ombra (gli eliminati che tornano nel loro turno) non c'è ancora."
+}
+]
+},
+{
+"t": "La valle delle ombre",
+"b": [
+{
+"p": "Aggiunge 16 carte e 8 personaggi, da mescolare agli altri."
+},
+{
+"c": [
+"c123",
+"c124",
+"c126",
+"c132"
+]
+},
+{
+"h": "Le carte"
+},
+{
+"l": "Banditi (1): Ogni altro giocatore sceglie: scartare 2 carte dalla mano (1 se ne ha una sola) o perdere 1 punto vita."
+},
+{
+"l": "Fuga (1): Si gioca fuori turno: eviti gli effetti di una carta marrone (non BANG!) che ti ha fra i bersagli."
+},
+{
+"l": "Fantasma (2): Si gioca su un giocatore eliminato: torna in gioco, ma non può guadagnare né perdere punti vita."
+},
+{
+"l": "Lemat (1): Arma di portata 1. Nel tuo turno puoi usare ogni carta della mano come un BANG!."
+},
+{
+"l": "Mira (1): Si gioca insieme a un BANG!: se il bersaglio è colpito, perde 2 punti vita."
+},
+{
+"l": "Poker (1): Tutti gli altri scartano insieme una carta dalla mano. Se non c'è nessun Asso, ne prendi fino a 2."
+},
+{
+"l": "Ritorno di fiamma (1): Vale come un Mancato!. Chi ha sparato è bersaglio di un BANG!."
+},
+{
+"l": "Salvo! (1): Si gioca fuori turno: un altro giocatore non perde 1 punto vita. Se sopravvive, peschi 2 carte dalla sua mano o dal mazzo."
+},
+{
+"l": "Serpente a sonagli (1): Si gioca su un giocatore. All'inizio del suo turno «estrae!»: con Picche perde 1 punto vita. Resta in gioco."
+},
+{
+"l": "Shotgun (1): Arma di portata 1. Ogni volta che ferisci un giocatore, scarta una carta a sua scelta dalla mano."
+},
+{
+"l": "Sventagliata (1): Vale come il BANG! del turno. Spara anche a un secondo giocatore a tua scelta, a distanza 1 dal primo bersaglio."
+},
+{
+"l": "Taglia (1): Si gioca su un giocatore. Chi lo colpisce con un BANG! pesca 1 carta."
+},
+{
+"l": "Tomahawk (1): Un colpo a un giocatore a distanza 1 o 2."
+},
+{
+"l": "Tornado (1): Ogni giocatore scarta una carta dalla mano (se può), poi pesca 2 carte."
+},
+{
+"l": "Ultimo giro (1): Recuperi 1 punto vita, anche se siete rimasti in due. Mai fuori turno."
+},
+{
+"h": "Per essere precisi"
+},
+{
+"l": "Fantasma: chi torna conta come giocatore in gioco a tutti gli effetti, ma non ha punti vita. A fine turno scarta tutta la mano. Se perde la carta Fantasma esce di nuovo."
+},
+{
+"l": "Il controllo a inizio turno è: Dinamite, Prigione, Serpente a sonagli."
+},
+{
+"l": "Sventagliata: il secondo colpo parte anche se il primo è annullato, ed è obbligatorio."
+},
+{
+"l": "Mira: basta sempre un solo Mancato!."
+},
+{
+"l": "Fuga funziona anche contro le carte che colpiscono tutti, come Gatling e Indiani!, ma protegge solo te."
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Henry Block (4): Chi pesca o scarta una delle sue carte (in mano o in gioco) è bersaglio di un BANG!. La carta è presa o scartata solo dopo il colpo."
+},
+{
+"l": "Lemonade Jim (4): Quando un altro giocatore gioca una Birra, può scartare una carta dalla mano per recuperare anche lui 1 punto vita."
+},
+{
+"l": "Tuco Franziskaner (5): Quando pesca, se non ha carte blu in gioco, pesca 2 carte in più."
+},
+{
+"l": "Colorado Bill (4): Ogni volta che gioca un BANG! «estrae!»: con Picche il colpo non si può evitare."
+},
+{
+"l": "Black Flower (4): Una volta nel suo turno può usare una carta di Fiori come BANG! in più. In più rispetto al BANG! del turno."
+},
+{
+"l": "Mick Defender (4): Se è bersaglio di una carta marrone diversa da BANG!, può usare un Mancato! per evitarla. Protegge solo lui, non gli altri bersagli."
+},
+{
+"l": "Der Spot-Burst Ringer (4): Una volta nel suo turno può usare un BANG! come Gatling. Non conta come il BANG! del turno."
+},
+{
+"l": "Evelyn Shebang (4): Può rinunciare a pescare carte nella fase 1: per ognuna spara un BANG! a un bersaglio diverso a portata. Decide prima di pescare."
+}
+]
+},
+{
+"t": "Carte promo",
+"b": [
+{
+"p": "Cinque personaggi speciali, più due eventi che entrano nel mazzo di Mezzogiorno di fuoco."
+},
+{
+"c": [
+"p_johnny",
+"p_will",
+"p_emiliano",
+"p_annie"
+]
+},
+{
+"h": "I personaggi"
+},
+{
+"l": "Johnny Kisch (4): Ogni volta che mette in gioco una carta, tutte le altre carte in gioco con lo stesso nome vengono scartate."
+},
+{
+"l": "Uncle Will (4): Una volta nel suo turno può giocare una carta qualsiasi della mano come Emporio."
+},
+{
+"l": "Emiliano (4): Quando un suo BANG! è mancato, prende quel Mancato!. Quando manca un BANG!, prende quel BANG!."
+},
+{
+"l": "Annie Versary (4): Può usare qualsiasi carta come BANG!."
+},
+{
+"l": "Claus \"The Saint\" (3): Pesca una carta in più del numero dei giocatori, ne tiene 2 e dà le altre, una a testa."
+},
+{
+"h": "Gli eventi"
+},
+{
+"l": "Manette: Dopo aver pescato nella fase 1, il giocatore di turno dichiara un seme: può giocare solo carte di quel seme."
+},
+{
+"l": "Nuova identità: All'inizio del suo turno ognuno guarda il personaggio di riserva: può sostituirlo al proprio per sempre, ripartendo da 2 punti vita."
+},
+{
+"p": "Per Nuova identità ogni giocatore riceve in segreto un secondo personaggio, che vede solo quando l'evento entra in gioco."
+}
+]
+},
+{
+"t": "Come funziona l'app",
+"b": [
+{
+"h": "Da soli"
+},
+{
+"p": "Nel menu scegli «Gioca da solo», quanti giocatori muove il computer e con quali espansioni. La tua mano è in basso: tocca una carta per sceglierla, poi il bersaglio evidenziato in rosso. Se la carta non ha bersagli, toccala una seconda volta o usa il pulsante."
+},
+{
+"p": "Le carte scure in quel momento non si possono giocare: toccandole si ingrandiscono. Si ingrandiscono anche i ritratti, i ruoli scoperti, gli eventi e le carte in gioco."
+},
+{
+"h": "TV e telefoni"
+},
+{
+"p": "Apri il gioco sulla TV, o su un iPad o computer collegato, e scegli «TV e telefoni, online». Ognuno inquadra il codice QR, scrive il suo nome e si siede. Sul telefono si vedono il ruolo segreto e la mano. Il primo che entra può scegliere le espansioni e dare il via anche dal telefono."
+},
+{
+"h": "Online"
+},
+{
+"p": "Chi è lontano apre lo stesso indirizzo, o scrive il codice della stanza: sul suo schermo vede anche il tavolo in piccolo. Chi ospita può giocare anche dallo schermo del tavolo, attivando «Gioco anche da questo schermo»."
+},
+{
+"p": "I posti liberi li può riempire il computer. Se qualcuno si allontana, dal tavolo si tocca il suo nome e il computer gioca al suo posto finché non torna."
+},
+{
+"h": "Salvataggio"
+},
+{
+"p": "La partita si salva da sola dopo ogni mossa, anche in rete. Dal menu la riprendi con «Riprendi la partita», e i telefoni rientrano con lo stesso codice."
+},
+{
+"h": "Il computer gioca pulito"
+},
+{
+"p": "I giocatori mossi dal computer non conoscono i ruoli nascosti né le mani degli altri: si fanno un'idea guardando chi spara a chi."
+}
+]
+},
+{
+"t": "Consigli da saloon",
+"b": [
+{
+"h": "Sceriffo"
+},
+{
+"l": "Metti in gioco presto Barile e Mustang: sei il bersaglio di tutti."
+},
+{
+"l": "Non sparare a caso nel primo giro: colpire un Vice è un regalo ai Fuorilegge."
+},
+{
+"l": "Prima del colpo di grazia pensaci: se era un Vice perdi tutto."
+},
+{
+"h": "Vice"
+},
+{
+"l": "Fatti riconoscere con i fatti: spara a chi spara allo Sceriffo."
+},
+{
+"l": "Un Saloon o una Tequila al momento giusto valgono più di un colpo."
+},
+{
+"h": "Fuorilegge"
+},
+{
+"l": "Chi è vicino allo Sceriffo spara, chi è lontano cerca un'arma o un Mirino."
+},
+{
+"l": "Colpite insieme: lo Sceriffo ha più vite di voi, ma un turno solo."
+},
+{
+"l": "Un compagno quasi morto vale 3 carte per chi lo elimina: meglio tu che lo Sceriffo."
+},
+{
+"h": "Rinnegato"
+},
+{
+"l": "All'inizio comportati da Vice: se lo Sceriffo muore presto, hai perso."
+},
+{
+"l": "Tieni in equilibrio le due parti e conserva le carte migliori per il duello finale."
+},
+{
+"l": "In due la Birra non serve più: tieni Mancato! e armi, non Birre."
+},
+{
+"h": "Per tutti"
+},
+{
+"l": "Non finire il turno con una mano di soli BANG!: il prossimo colpo è per te."
+},
+{
+"l": "Panico! e Cat Balou tolgono Barili e armi: usali prima di sparare."
+},
+{
+"l": "Con 1 punto vita tieni sempre una Birra o un Mancato!."
+},
+{
+"l": "La Dinamite è di tutti: giocala quando hai vita da vendere."
+}
+]
+}
+]
