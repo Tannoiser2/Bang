@@ -22,12 +22,17 @@ var premuto := Vector2(-1, -1)
 var tempo := 0.0
 var _ultimo := 0.0
 var tavolo: Tavolo
+var tav_carte: Tavolo
+var tav_dadi: Tavolo
 var pagina := 0
 var cap := 0
 var esp_carte := "base"
 var zoom_img := ""         # carta ingrandita
 var zoom_txt := ""
-var regole := []
+var regole: Array:
+	get: return regole_dadi if dadi() else regole_carte
+var regole_carte := []
+var regole_dadi := []
 var _imp := {}             # impaginazione del regolamento
 
 func _ready() -> void:
@@ -36,8 +41,11 @@ func _ready() -> void:
 	fb = load("res://assets/font/ZillaSlab-Bold.ttf")
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	tavolo = Tavolo.new(self)
-	regole = JSON.parse_string(FileAccess.get_file_as_string("res://dati/regolamento.json"))
+	tav_carte = Tavolo.new(self)
+	tav_dadi = TavoloDadi.new(self)
+	tavolo = tav_carte
+	regole_dadi = JSON.parse_string(FileAccess.get_file_as_string("res://dati/regolamento_dadi.json"))
+	regole_carte = JSON.parse_string(FileAccess.get_file_as_string("res://dati/regolamento.json"))
 	resized.connect(func(): _imp.clear(); queue_redraw())
 
 func _process(d: float) -> void:
@@ -178,8 +186,27 @@ func fondo(n: String, scuro := 0.0) -> void:
 	if scuro > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(.07, .03, .01, scuro))
 
+func dadi() -> bool:
+	return main.gioco == "dadi"
+
+## i due giochi della scatola: quello scelto e' acceso
+func scelta_gioco(r: Rect2) -> void:
+	scatola(r.grow(5), Color(.1, .04, .02, .8), ORO, 2, 12, 8)
+	var w := (r.size.x - 8) / 2
+	for i in 2:
+		var g: String = ["carte", "dadi"][i]
+		var q := Rect2(r.position.x + i * (w + 8), r.position.y, w, r.size.y)
+		var si: bool = main.gioco == g
+		var su := zona(q, "gioco" + g, func(): main.cambia_gioco(g))
+		scatola(q, Color("caa56c") if si else (LEGNO2 if su else LEGNO), Color.TRANSPARENT, 0, 9)
+		var t := T("d_gioco" if i == 0 else "y_gatling")
+		var h := r.size.y - 12
+		var iw := h * t.get_width() / t.get_height()
+		draw_texture_rect(t, Rect2(q.position + Vector2(14, 6), Vector2(iw, h)), false, Color(1, 1, 1, 1.0 if si else .55))
+		riga(["GIOCO DI CARTE", "GIOCO DI DADI"][i], q.position.x + 24 + iw, q.get_center().y, w - iw - 36, 28, INCH if si else Color(CREMA, .75), ft, 1)
+
 func logo(cx: float, y: float, h: float) -> void:
-	var t := T("logo")
+	var t := T("logo_dadi" if dadi() else "logo")
 	var w := h * t.get_width() / t.get_height()
 	draw_texture_rect(t, Rect2(cx - w / 2, y, w, h), false)
 
@@ -209,7 +236,14 @@ func _zoom() -> void:
 	zone[-1][1] = func(): zoom_img = ""
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, .72))
 	var h: float = min(size.y * .86, 860)
-	var w := h * 420 / 653
+	var tt := T(zoom_img)
+	var w := h * tt.get_width() / tt.get_height()
+	var wm := size.x - 740
+	if zoom_img.begins_with("y_"):
+		wm = 420
+	if w > wm:
+		h *= wm / w
+		w = wm
 	var d := descrizione(zoom_img)
 	var x := (size.x - w - (620 if d != "" else 0)) / 2
 	carta(Rect2(x, (size.y - h) / 2, w, h), zoom_img)
@@ -223,6 +257,9 @@ func _zoom() -> void:
 func nome_img(i: String) -> String:
 	var k := i.substr(2)
 	match i.substr(0, 2):
+		"x_": return Dati.D["pers"][k]["n"]
+		"q_": return Dati.D["ruoli"][k]["n"]
+		"y_": return Dati.D["facce"][k]["n"]
 		"p_": return Dati.J["pers"][k]["n"]
 		"e_": return Dati.J["eventi"][k]["n"]
 		"g_": return Dati.J["equip"][k]["n"]
@@ -237,6 +274,9 @@ func nome_img(i: String) -> String:
 func descrizione(i: String) -> String:
 	var k := i.substr(2)
 	match i.substr(0, 2):
+		"x_": return Dati.D["pers"][k]["d"] + "\n\n" + Dati.D["pers"][k]["nota"]
+		"q_": return Dati.D["ruoli"][k]["d"]
+		"y_": return Dati.D["facce"][k]["d"]
 		"p_": return Dati.J["pers"][k]["d"] + "\n\nPunti vita: %d" % int(Dati.J["pers"][k]["v"])
 		"e_": return Dati.J["eventi"][k]["d"]
 		"g_": return Dati.J["equip"][k]["d"] + "\n\nCosto: %d pepite" % int(Dati.J["equip"][k]["c"])
@@ -254,10 +294,11 @@ func _menu() -> void:
 	var W := size.x
 	var H := size.y
 	var cx := W * .5
-	logo(cx, H * .045, H * .33)
+	logo(cx, H * .03, H * .315)
+	scelta_gioco(Rect2(cx - 320, H * .365, 640, 58))
 	var bw := 640.0
 	var bh := 92.0
-	var y := H * .43
+	var y := H * .445
 	var v := [["GIOCA DA SOLO", "solo", main.vai_solo, "rosso"], ["TV E TELEFONI, ONLINE", "tv", main.vai_tv, "rosso"], ["IMPARA A GIOCARE", "tut", main.vai_tutorial, "verde"]]
 	if not main.salvato.is_empty():
 		v.push_front(["RIPRENDI LA PARTITA", "rip", main.riprendi, "chiaro"])
@@ -266,9 +307,9 @@ func _menu() -> void:
 		y += bh + 18
 	var w2 := (bw - 18) / 2
 	bottone(Rect2(cx - bw / 2, y, w2, 74), "REGOLAMENTO", "reg", func(): main.vai("regole"), "", true, 30)
-	bottone(Rect2(cx + 9, y, w2, 74), "LE CARTE", "car", func(): main.vai("carte"), "", true, 30)
+	bottone(Rect2(cx + 9, y, w2, 74), "PERSONAGGI E DADI" if dadi() else "LE CARTE", "car", func(): main.vai("carte"), "", true, 30)
 	_angolo()
-	riga("Gioco di Emiliano Sciarra, dV Giochi. Versione digitale per uso privato.", 40, H - 30, 900, 22, Color(CREMA, .7))
+	riga("Gioco di Michael Palm e Lukas Zach, dV Giochi. Versione digitale per uso privato." if dadi() else "Gioco di Emiliano Sciarra, dV Giochi. Versione digitale per uso privato.", 40, H - 30, 900, 22, Color(CREMA, .7))
 	if main.errore != "":
 		riga("Online non disponibile: si può giocare da soli.", W - 940, H - 30, 900, 22, ORO, fn, 2)
 
@@ -282,7 +323,8 @@ func _sala() -> void:
 	var W := size.x
 	var H := size.y
 	logo(150, 14, 120)
-	riga("La sala del saloon" if main.tv else "Partita contro il computer", 290, 74, W - 1000, 58, CREMA, ft, 0, true)
+	riga("La sala del saloon" if main.tv else "Partita contro il computer", 290, 74, W - 1200, 54, CREMA, ft, 0, true)
+	scelta_gioco(Rect2(W - 880, 36, 620, 60))
 	bottone(Rect2(W - 230, 34, 200, 64), "INDIETRO", "ind", main.vai_menu, "", true, 26)
 	var y := 150.0
 	var h := H - y - 30
@@ -323,11 +365,14 @@ func _sala() -> void:
 			scatola(r, Color(0, 0, 0, .05), Color(INCH, .3), 2, 8)
 			riga("posto libero", r.position.x + 16, r.get_center().y, cw - 32, 24, Color(INCH, .4))
 	if main.tv:
-		_spunta(Rect2(x, y + h - 78, lw - 72, 54), "Gioco anche da questo schermo (la mano si vede qui)", main.qui, "qui", main.cambia_qui)
+		_spunta(Rect2(x, y + h - 78, lw - 72, 54), "Gioco anche da questo schermo (il ruolo si vede qui)" if dadi() else "Gioco anche da questo schermo (la mano si vede qui)", main.qui, "qui", main.cambia_qui)
 	# a destra le espansioni
 	var rx := lx + lw + 30
 	var rw := W - rx - 40
 	pergamena(Rect2(rx, y, rw, h))
+	if dadi():
+		_sala_dadi(Rect2(rx, y, rw, h), gg.size())
+		return
 	riga("Con quali carte si gioca?", rx + 36, y + 48, rw - 72, 40, INCH, ft)
 	riga("Il gioco base c'è sempre. Per la prima partita basta quello.", rx + 36, y + 90, rw - 72, 24, Color(INCH, .75))
 	var ey := y + 118
@@ -364,6 +409,35 @@ func _sala() -> void:
 	var n := gg.size()
 	bottone(Rect2(rx + 30, y + h - bh - 8, rw - 60, 84), "SI COMINCIA!" if n >= 3 else "Servono almeno 3 giocatori", "via", main.inizia, "rosso", n >= 3 and n <= 8, 42)
 
+func _sala_dadi(r: Rect2, n: int) -> void:
+	var x := r.position.x + 36
+	var w := r.size.x - 72
+	riga("Cinque dadi, sei facce", x, r.position.y + 48, w, 40, INCH, ft)
+	riga("Tira fino a tre volte, tieni quello che ti serve, applica tutto.", x, r.position.y + 90, w, 25, Color(INCH, .75))
+	var y0 := r.position.y + 122
+	var hh := (r.size.y - 122 - 178) / 6
+	var i := 0
+	for f in ["freccia", "dinamite", "1", "2", "birra", "gatling"]:
+		var q := Rect2(x - 6, y0 + i * hh, w + 12, hh - 8)
+		scatola(q, Color(.98, .93, .8, .6), Color(INCH, .3), 2, 8)
+		var l := q.size.y - 12
+		draw_texture_rect(T("y_" + f), Rect2(q.position + Vector2(10, 6), Vector2(l, l)), false)
+		riga(Dati.D["facce"][f]["n"], q.position.x + l + 28, q.get_center().y, 150, 30, ROSSO, ft)
+		testo(Dati.D["facce"][f]["d"], Rect2(q.position.x + l + 190, q.position.y + 4, q.size.x - l - 206, q.size.y - 8), 24, INCH, fn, HORIZONTAL_ALIGNMENT_LEFT, true)
+		i += 1
+	var y1 := r.end.y - 166
+	_spunta(Rect2(x - 6, y1, (w - 4) / 2, 54), "Scelta fra 2 personaggi", main.due, "due", main.cambia_due)
+	_spunta(Rect2(x + 10 + (w - 4) / 2, y1, (w - 4) / 2, 54), "Ritmo: " + ["calmo", "normale", "veloce"][main.ritmo], true, "rit", main.cambia_ritmo, false)
+	bottone(Rect2(x - 6, r.end.y - 98, w + 12, 84), "SI COMINCIA!" if n >= 3 else "Servono almeno 3 giocatori", "via", main.inizia, "rosso", n >= 3 and n <= 8, 42)
+
+## misura di un'immagine del regolamento
+func _mis(n: String, cw: float) -> Vector2:
+	match n.substr(0, 2):
+		"x_": return Vector2((cw - 28) / 3, (cw - 28) / 3 * 603 / 840)
+		"y_": return Vector2((cw - 70) / 6, (cw - 70) / 6)
+		"q_": return Vector2((cw - 42) / 4, (cw - 42) / 4 * 775 / 560)
+	return Vector2(158, 246)
+
 func _spunta(r: Rect2, t: String, si: bool, id: String, f: Callable, quadro := true) -> void:
 	var su := zona(r, id, f)
 	scatola(r, Color(.98, .9, .7, .8) if su else Color(.98, .93, .8, .5), Color(INCH, .5), 2, 8)
@@ -391,12 +465,13 @@ func _regole() -> void:
 	var W := size.x
 	var H := size.y
 	logo(120, 14, 104)
-	riga("Regolamento", 240, 66, 700, 58, CREMA, ft, 0, true)
+	riga("Regolamento", 250 if dadi() else 240, 66, 700, 58, CREMA, ft, 0, true)
 	bottone(Rect2(W - 230, 34, 200, 64), "CHIUDI", "ind", main.chiudi_libro, "", true, 26)
 	var lx := 30.0
 	var lw := 400.0
 	var y := 130.0
 	var ch: float = min(64.0, (H - y - 24) / regole.size())
+	cap = min(cap, regole.size() - 1)
 	for i in regole.size():
 		var r := Rect2(lx, y + i * ch, lw, ch - 6)
 		var su := zona(r, "cap%d" % i, func(): cap = i; pagina = 0)
@@ -406,9 +481,9 @@ func _regole() -> void:
 	pergamena(p)
 	var cw := (p.size.x - 120) / 2
 	var hh := p.size.y - 190
-	if not _imp.has(cap):
-		_imp[cap] = _impagina(regole[cap], cw, hh)
-	var pp: Array = _imp[cap]
+	if not _imp.has(main.gioco + str(cap)):
+		_imp[main.gioco + str(cap)] = _impagina(regole[cap], cw, hh)
+	var pp: Array = _imp[main.gioco + str(cap)]
 	pagina = clamp(pagina, 0, pp.size() - 1)
 	riga(regole[cap]["t"], p.position.x + 40, p.position.y + 54, p.size.x - 80, 48, ROSSO, ft)
 	for b in pp[pagina]:
@@ -425,7 +500,8 @@ func _regole() -> void:
 			"c":
 				for i in b["c"].size():
 					var n: String = b["c"][i]
-					var r := Rect2(ox + i * 172, oy, 158, 246)
+					var mm := _mis(n, cw)
+					var r := Rect2(Vector2(ox + i * (mm.x + 14), oy), mm)
 					zona(r, "k%s%d" % [n, b["y"]], func(): ingrandisci(n))
 					carta(r, n)
 	if pp.size() > 1:
@@ -453,7 +529,7 @@ func _impagina(c: Dictionary, cw: float, hh: float) -> Array:
 			h = alt(b["t"], cw - 28, 27) + 8
 		elif b.has("c"):
 			b["k"] = "c"
-			h = 262
+			h = _mis(b["c"][0], cw).y + 16
 		else:
 			b["k"] = "p"
 			b["t"] = b["p"]
@@ -461,7 +537,7 @@ func _impagina(c: Dictionary, cw: float, hh: float) -> Array:
 		var serve := h
 		if b["k"] == "h" and i + 1 < bl.size():      # un titolo non resta mai da solo in fondo
 			var dopo: Dictionary = bl[i + 1]
-			serve += 262.0 if dopo.has("c") else max(110.0, alt(dopo.get("p", dopo.get("l", dopo.get("h", ""))), cw, 27) + 14)
+			serve += _mis(dopo["c"][0], cw).y + 16 if dopo.has("c") else max(110.0, alt(dopo.get("p", dopo.get("l", dopo.get("h", ""))), cw, 27) + 14)
 		if y + serve > hh and y > 0:
 			col += 1
 			y = 0
@@ -510,7 +586,54 @@ func _elenco_carte() -> Array:
 			l.append("r_" + k)
 	return l
 
+func _carte_dadi() -> void:
+	fondo("tavolo")
+	var W := size.x
+	var H := size.y
+	logo(140, 10, 112)
+	riga("Personaggi e dadi", 270, 66, 800, 58, CREMA, ft, 0, true)
+	bottone(Rect2(W - 230, 34, 200, 64), "CHIUDI", "ind", main.chiudi_libro, "", true, 26)
+	var y := 134.0
+	var g := 14.0
+	var ch: float = min((H - y - 56 - g * 3) / 4, ((W - 60 - g * 5) / 6) * 603 / 840)
+	var cw := ch * 840 / 603
+	var pp: Array = Dati.D["pers"].keys()
+	var x0 := W / 2 - (6 * cw + 5 * g) / 2
+	for i in pp.size():
+		_figura(Rect2(x0 + (i % 6) * (cw + g), y + int(i / 6.0) * (ch + g), cw, ch), "x_" + pp[i])
+	var rw := ch * 560 / 775
+	var xx := x0 + 4 * (cw + g)
+	var yy := y + 2 * (ch + g)
+	var i := 0
+	for k in ["sceriffo", "vice"]:
+		_figura(Rect2(xx + cw / 2 - rw / 2 + i * (cw + g), yy, rw, ch), "q_" + k)
+		i += 1
+	yy += ch + g
+	var ff := ["freccia", "dinamite", "1", "2", "birra", "gatling"]
+	var l: float = min(ch * .86, 170.0)
+	var tot := 2 * (rw + g) + 6 * (l + g) - g
+	var x := W / 2 - tot / 2
+	for k in ["fuorilegge", "rinnegato"]:
+		_figura(Rect2(x, yy, rw, ch), "q_" + k)
+		x += rw + g
+	for f in ff:
+		_figura(Rect2(x, yy + (ch - l) / 2, l, l), "y_" + f)
+		x += l + g
+	riga("Tocca una carta o un dado per ingrandirlo", 0, H - 26, W, 24, Color(CREMA, .75), fn, 1)
+
+func _figura(r: Rect2, n: String) -> void:
+	var su := zona(r, "z" + n, func(): ingrandisci(n))
+	if su:
+		r = r.grow(5)
+	if n.begins_with("y_"):
+		draw_texture_rect(T(n), r, false)
+	else:
+		carta(r, n)
+
 func _carte() -> void:
+	if dadi():
+		_carte_dadi()
+		return
 	fondo("tavolo")
 	var W := size.x
 	var H := size.y

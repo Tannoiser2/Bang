@@ -128,6 +128,17 @@ func permesso(r: Array) -> bool:
 	return false
 
 # ------------------------------------------------------------------ disegno
+func centro_x(v: Vista, _t: Tavolo) -> float:
+	return v.size.x / 2
+
+func larghezza(_v: Vista, t: Tavolo) -> float:
+	return min(980.0, t.C.size.x + 20)
+
+func posto_fumetto(v: Vista, t: Tavolo, _h: float) -> float:
+	if t.domanda() != null and t.domanda()["opz"].any(func(o): return o.has("img")) and t.domanda()["tipo"] != "turno":
+		return v.size.y - t.mano_h - 60      # le carte da scegliere stanno sopra
+	return t.C.get_center().y - 8
+
 func disegna(v: Vista, t: Tavolo) -> void:
 	var p = passo()
 	if p == null:
@@ -141,7 +152,7 @@ func disegna(v: Vista, t: Tavolo) -> void:
 	if l == "io":
 		r = t.pos[0]
 	elif l == "mazzo":
-		r = Rect2(t.posto_mazzo() - Vector2(66, 92), Vector2(120, 176))
+		r = t.zona_mazzo()
 	elif l == "fine":
 		r = t.rett.get("fine", Rect2())
 	elif l.begins_with("p"):
@@ -162,17 +173,15 @@ func disegna(v: Vista, t: Tavolo) -> void:
 		var k := 8 + 5 * sin(v.tempo * 5)
 		v.scatola(r.grow(k), Color.TRANSPARENT, Color("ffe08a"), 6, 16)
 	# il fumetto, al centro del tavolo: lascia liberi giocatori e mano
-	var larg: float = min(980.0, t.C.size.x + 20)
+	var larg := larghezza(v, t)
 	var h := v.alt(p["t"], larg - 190, 29) + 100 + (78 if spiega else 0)
 	h = max(h, 196.0)
 	var sx := sin(v.tempo * 60) * 12 * scossa
 	scossa = max(0.0, scossa - .05)
-	var cy: float = t.C.get_center().y - 8
-	if t.domanda() != null and t.domanda()["opz"].any(func(o): return o.has("img")) and t.domanda()["tipo"] != "turno":
-		cy = v.size.y - t.mano_h - 60      # le carte da scegliere stanno sopra
-	var q := Rect2(v.size.x / 2 - larg / 2 + sx, cy - h / 2, larg, h)
+	var cy := posto_fumetto(v, t, h)
+	var q := Rect2(centro_x(v, t) - larg / 2 + sx, cy - h / 2, larg, h)
 	v.pergamena(q, Color.WHITE, 24)
-	v.draw_texture_rect(v.T("r_sceriffo"), Rect2(q.position + Vector2(24, 24), Vector2(94, 146)), false)
+	v.draw_texture_rect(v.T(main.vista.tavolo.img_sceriffo()), Rect2(q.position + Vector2(24, 24), Vector2(94, 146)), false)
 	v.riga(p["tit"], q.position.x + 146, q.position.y + 44, larg - 300, 40, v.ROSSO, v.ft)
 	v.riga("%d di %d" % [i + 1, passi.size()], q.end.x - 150, q.position.y + 40, 126, 22, Color(v.INCH, .6), v.fb, 2)
 	v.testo(p["t"], Rect2(q.position + Vector2(146, 78), Vector2(larg - 176, h - 88)), 29, v.INCH)

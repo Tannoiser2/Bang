@@ -27,6 +27,9 @@ function soffio(da, durata, vol, tipo, freq, a = 0) {
 const sparo = (da = 0) => { soffio(da, 0.5, 0.55, 'lowpass', 4200, 240); nota(150, da, 0.28, 'triangle', 0.4, 42); soffio(da + 0.09, 0.9, 0.08, 'bandpass', 700, 200); };
 const SUONI = {
   tocca: () => nota(620, 0, 0.09, 'triangle', 0.1),
+  dadi: () => { for (let i = 0; i < 11; i++) { const d = i * 0.075 + Math.random() * 0.03; soffio(d, 0.035, 0.34 - i * 0.02, 'bandpass', 1700 + Math.random() * 1600); nota(300 + Math.random() * 260, d, 0.04, 'triangle', 0.13); } },
+  freccia: () => { soffio(0, 0.28, 0.2, 'bandpass', 3200, 700); nota(210, 0.24, 0.1, 'triangle', 0.2, 120); },
+  indiani: () => { for (let i = 0; i < 8; i++) nota(i % 4 ? 92 : 124, i * 0.17, 0.2, 'sine', i % 4 ? 0.28 : 0.42, 55); for (let i = 0; i < 6; i++) soffio(0.7 + i * 0.12, 0.25, 0.14, 'bandpass', 3000, 700); },
   carta: () => soffio(0, 0.12, 0.2, 'highpass', 2400),
   pesca: () => { soffio(0, 0.1, 0.16, 'highpass', 2600); soffio(0.13, 0.1, 0.16, 'highpass', 2900); },
   turno: () => { nota(392, 0, 0.22, 'triangle'); nota(523, 0.14, 0.22, 'triangle'); nota(659, 0.28, 0.4, 'triangle'); },

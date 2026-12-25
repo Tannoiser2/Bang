@@ -1,0 +1,427 @@
+[
+{
+"t": "In breve",
+"b": [
+{
+"p": "La sparatoria di BANG! giocata con cinque dadi, per 3-8 giocatori. Niente carte in mano e niente distanze da calcolare: si tira, si tiene quello che serve, si ritira il resto e si spera che non arrivi la Dinamite."
+},
+{
+"c": [
+"q_sceriffo",
+"q_vice",
+"q_fuorilegge",
+"q_rinnegato"
+]
+},
+{
+"h": "Che cosa devi fare"
+},
+{
+"l": "Sceriffo: deve eliminare tutti i Fuorilegge e i Rinnegati. È l'unico a ruolo scoperto."
+},
+{
+"l": "Vice: aiuta e protegge lo Sceriffo. Vince con lui."
+},
+{
+"l": "Fuorilegge: devono eliminare lo Sceriffo."
+},
+{
+"l": "Rinnegato: deve restare l'ultimo personaggio in gioco."
+},
+{
+"h": "Come si gioca"
+},
+{
+"p": "Nel tuo turno tiri i cinque dadi fino a tre volte, tenendo ogni volta quelli che vuoi. Poi applichi tutti i risultati, che ti piacciano o no, e passi i dadi a sinistra. Chi perde l'ultimo punto vita è eliminato e mostra il suo ruolo."
+}
+]
+},
+{
+"t": "Preparazione",
+"b": [
+{
+"h": "I ruoli"
+},
+{
+"p": "Si distribuiscono coperti. Lo Sceriffo si scopre subito, gli altri tengono segreto il proprio."
+},
+{
+"l": "3 giocatori: Vice, Fuorilegge e Rinnegato, tutti scoperti (vedi il capitolo «In tre»)."
+},
+{
+"l": "4 giocatori: Sceriffo, Rinnegato, 2 Fuorilegge."
+},
+{
+"l": "5 giocatori: Sceriffo, Rinnegato, 2 Fuorilegge, 1 Vice."
+},
+{
+"l": "6 giocatori: Sceriffo, Rinnegato, 3 Fuorilegge, 1 Vice."
+},
+{
+"l": "7 giocatori: Sceriffo, Rinnegato, 3 Fuorilegge, 2 Vice."
+},
+{
+"l": "8 giocatori: Sceriffo, 2 Rinnegati, 3 Fuorilegge, 2 Vice."
+},
+{
+"h": "I personaggi"
+},
+{
+"p": "Ognuno riceve un personaggio scoperto con un'abilità e i suoi punti vita, da 7 a 9. Lo Sceriffo ne ha due in più. Quelli iniziali sono anche il massimo che si può avere."
+},
+{
+"c": [
+"x_bart",
+"x_rose",
+"x_jesse"
+]
+},
+{
+"p": "Se nella sala è attiva la «Scelta fra 2 personaggi», ognuno ne riceve due e ne tiene uno."
+},
+{
+"h": "Le frecce"
+},
+{
+"p": "Nove frecce formano il mucchio al centro del tavolo. Comincia lo Sceriffo, poi si va in senso orario."
+}
+]
+},
+{
+"t": "Il turno",
+"b": [
+{
+"h": "1. Tirare"
+},
+{
+"p": "Tiri tutti e cinque i dadi. Poi, fino a due volte, puoi ritirarne quanti ne vuoi. Al terzo lancio puoi ritirare anche un dado che avevi tenuto al secondo. L'ultimo lancio si accetta com'è."
+},
+{
+"l": "Le Frecce si applicano subito, dopo ogni lancio."
+},
+{
+"l": "Le Dinamiti non si possono ritirare."
+},
+{
+"l": "Puoi fermarti quando vuoi."
+},
+{
+"h": "2. Applicare i dadi"
+},
+{
+"p": "Quando ti fermi, tutti i dadi hanno effetto, in quest'ordine. Non puoi rinunciare a nessun risultato."
+},
+{
+"l": "Dinamite, se sono tre o più."
+},
+{
+"l": "Mirini 1 e 2, tutti nello stesso momento: prima si scelgono i bersagli, poi si spara."
+},
+{
+"l": "Birre."
+},
+{
+"l": "Gatling."
+},
+{
+"h": "3. Passare i dadi"
+},
+{
+"p": "Il turno finisce e tocca al giocatore alla tua sinistra."
+},
+{
+"h": "Sullo schermo"
+},
+{
+"p": "I dadi sono i comandi: tocca quelli che vuoi tenere, poi premi «Ritira» per gli altri, oppure «Basta così». I giocatori che puoi colpire o curare si accendono di rosso: basta toccarli."
+}
+]
+},
+{
+"t": "Le facce dei dadi",
+"b": [
+{
+"c": [
+"y_freccia",
+"y_dinamite",
+"y_1",
+"y_2",
+"y_birra",
+"y_gatling"
+]
+},
+{
+"h": "Freccia"
+},
+{
+"p": "Prendi subito una freccia dal mucchio e tienila davanti a te, una per ogni Freccia tirata. Il dado si può ritirare, ma la freccia resta. Se prendi l'ultima, gli Indiani attaccano."
+},
+{
+"h": "Dinamite"
+},
+{
+"p": "Il dado si blocca. Con tre o più Dinamiti il turno finisce subito e perdi un punto vita, ma gli altri dadi si applicano lo stesso."
+},
+{
+"h": "Mirino 1"
+},
+{
+"p": "Scegli il giocatore subito alla tua destra o alla tua sinistra: perde un punto vita."
+},
+{
+"h": "Mirino 2"
+},
+{
+"p": "Come sopra, ma per chi siede esattamente a due posti da te. Gli eliminati non si contano. Quando restano due o tre giocatori vale come un 1."
+},
+{
+"h": "Birra"
+},
+{
+"p": "Scegli un giocatore, anche te stesso: guadagna un punto vita, senza superare quelli iniziali. Su chi è già al massimo va sprecata."
+},
+{
+"h": "Gatling"
+},
+{
+"p": "Con tre o più simboli parte la Gatling Gun: tutti gli altri perdono un punto vita e tu scarti tutte le tue frecce. Con uno o due simboli non succede nulla. Spara una volta sola per turno."
+}
+]
+},
+{
+"t": "Gli Indiani",
+"b": [
+{
+"p": "Quando qualcuno prende l'ultima freccia del mucchio, gli Indiani attaccano tutti: ogni giocatore perde un punto vita per ogni freccia che ha davanti."
+},
+{
+"p": "Poi tutti scartano le loro frecce, il mucchio torna a nove e il turno riprende. Se chi tirava aveva altre Frecce da prendere, le prende dal mucchio appena rifatto."
+},
+{
+"h": "Esempio"
+},
+{
+"p": "Lo Sceriffo ha 6 punti vita e 1 freccia, e tira due Frecce. Nel mucchio ne resta una sola: la prende e gli Indiani attaccano. Ne perde 2, perché ha 2 frecce; anche gli altri pagano le loro. Tutti scartano le frecce e lo Sceriffo prende la seconda: ora ha 4 punti vita e 1 freccia."
+},
+{
+"h": "Liberarsi delle frecce"
+},
+{
+"l": "Attivare la Gatling Gun."
+},
+{
+"l": "L'abilità di Kit Carlson, che ne toglie a chi vuole."
+},
+{
+"l": "L'abilità di Pedro Ramirez, ogni volta che viene colpito."
+},
+{
+"l": "Aspettare l'attacco degli Indiani e pagarne il prezzo."
+}
+]
+},
+{
+"t": "Eliminati e vittoria",
+"b": [
+{
+"p": "Chi perde l'ultimo punto vita è fuori: mostra il ruolo a tutti e scarta le frecce. Se vince la sua parte, vince anche lui."
+},
+{
+"h": "La partita finisce subito se"
+},
+{
+"l": "Lo Sceriffo è eliminato: se è rimasto in gioco soltanto un Rinnegato vince lui, altrimenti vincono i Fuorilegge, anche se sono già tutti eliminati."
+},
+{
+"l": "Tutti i Fuorilegge e i Rinnegati sono eliminati: vincono lo Sceriffo e i Vice."
+},
+{
+"p": "Se tutti vengono eliminati nello stesso momento, vincono i Fuorilegge."
+},
+{
+"h": "In otto"
+},
+{
+"p": "I due Rinnegati giocano ognuno per sé: ciascuno vince solo se resta l'ultimo. Se lo Sceriffo cade mentre sono in gioco tutti e due, vincono i Fuorilegge."
+}
+]
+},
+{
+"t": "In tre",
+"b": [
+{
+"p": "Si usano solo Vice, Fuorilegge e Rinnegato, tutti scoperti. Comincia il Vice."
+},
+{
+"l": "Il Vice deve eliminare il Rinnegato."
+},
+{
+"l": "Il Rinnegato deve eliminare il Fuorilegge."
+},
+{
+"l": "Il Fuorilegge deve eliminare il Vice."
+},
+{
+"p": "Vinci appena togli tu stesso l'ultimo punto vita alla tua preda. Se a eliminarla è stato un altro, oppure gli Indiani o la Dinamite, i due rimasti si sfidano: vince l'ultimo in gioco."
+},
+{
+"p": "Con tre giocatori il Mirino 2 vale sempre come un 1."
+}
+]
+},
+{
+"t": "I personaggi",
+"b": [
+{
+"l": "Bart Cassidy (8): Puoi prendere una freccia invece di perdere un punto vita (ad eccezione di Indiani e Dinamite). Vale per i colpi di 1 e 2 e per la Gatling. Non puoi farlo se nel mucchio è rimasta una freccia sola."
+},
+{
+"l": "Willy the Kid (8): Ti bastano due simboli Gatling per attivare la Gatling Gun. La Gatling Gun spara una volta sola per turno, anche se tiri più simboli."
+},
+{
+"l": "El Gringo (7): Quando un giocatore ti fa perdere uno o più punti vita, prende una freccia. Non vale per i punti persi per Indiani e Dinamite."
+},
+{
+"l": "Black Jack (8): Puoi ritirare le Dinamiti (non se ne tiri tre o più!). Con tre o più Dinamiti insieme il turno finisce come per tutti."
+},
+{
+"l": "Calamity Janet (8): Puoi usare un 1 come 2 e viceversa. Con ogni mirino scegli tra i giocatori a uno o a due posti da te."
+},
+{
+"l": "Jesse Jones (9): Se hai quattro punti vita o meno, ne guadagni due per ogni Birra che usi per te stesso. Si guarda quanti punti vita hai prima di bere: con 4 punti e due Birre ne guadagni 4."
+},
+{
+"l": "Jourdonnais (7): Non perdi mai più di un punto vita a causa degli Indiani. Anche con molte frecce davanti, un attacco ti costa un punto solo."
+},
+{
+"l": "Kit Carlson (7): Per ogni simbolo Gatling puoi scartare una freccia di qualunque giocatore. Con tre Gatling scarti tutte le tue frecce e in più tre frecce di chi vuoi."
+},
+{
+"l": "Lucky Duke (8): Puoi tirare i dadi una volta in più. In tutto quattro lanci invece di tre."
+},
+{
+"l": "Paul Regret (9): Non perdi mai punti vita a causa della Gatling Gun."
+},
+{
+"l": "Pedro Ramirez (8): Ogni volta che perdi un punto vita, puoi scartare una tua freccia. Il punto vita lo perdi comunque. La freccia si scarta da sola."
+},
+{
+"l": "Rose Doolan (9): Puoi usare 1 o 2 per giocatori seduti un posto più avanti. Con 1 colpisci a uno o due posti, con 2 a due o tre posti."
+},
+{
+"l": "Vulture Sam (9): Ogni volta che un altro giocatore viene eliminato, guadagni due punti vita."
+},
+{
+"l": "Sid Ketchum (8): All'inizio del tuo turno, un giocatore a tua scelta guadagna un punto vita. Puoi scegliere anche te stesso."
+},
+{
+"l": "Slab the Killer (8): Una volta per turno puoi usare una Birra per raddoppiare un 1 o un 2. Il bersaglio perde due punti vita; quella Birra non cura nessuno."
+},
+{
+"l": "Suzy Lafayette (8): Se non hai tirato 1 o 2, guadagni due punti vita. Conta il risultato finale, non i lanci intermedi."
+}
+]
+},
+{
+"t": "Precisazioni",
+"b": [
+{
+"p": "Come si comporta questa versione nei casi meno chiari."
+},
+{
+"l": "Bart Cassidy sceglie per ogni punto vita se prendere una freccia. Non può prendere l'ultima del mucchio."
+},
+{
+"l": "El Gringo fa prendere una sola freccia per volta: una per tutti i Mirini del turno, una per la Gatling Gun. Se è l'ultima del mucchio, gli Indiani attaccano."
+},
+{
+"l": "Rose Doolan conta i posti dalla parte più corta: in quattro, con il 2 colpisce solo chi le sta di fronte."
+},
+{
+"l": "Slab the Killer decide prima di scegliere i bersagli se usare una Birra per raddoppiare un colpo."
+},
+{
+"l": "Vulture Sam guadagna due punti vita per ogni eliminato, se lui stesso resta in gioco."
+},
+{
+"l": "Suzy Lafayette guadagna i due punti vita anche quando il turno finisce per la Dinamite, se tra i dadi non ci sono Mirini."
+},
+{
+"l": "Chi viene eliminato dalla propria Dinamite non applica gli altri dadi."
+},
+{
+"l": "Se con un Mirino c'è un solo bersaglio possibile, il colpo parte da solo."
+}
+]
+},
+{
+"t": "Sullo schermo e online",
+"b": [
+{
+"h": "TV e telefoni"
+},
+{
+"p": "Scegli «TV e telefoni, online» e inquadra il codice QR: ognuno vede sul telefono il suo ruolo segreto, i dadi e i pulsanti. La TV fa da tavolo. Chi è lontano entra con lo stesso codice."
+},
+{
+"h": "Salvataggio"
+},
+{
+"p": "La partita si salva da sola a ogni mossa, sul dispositivo e in rete: dal menu si riprende dove era rimasta."
+},
+{
+"h": "Il computer"
+},
+{
+"p": "I giocatori del computer non conoscono i ruoli nascosti: si fanno un'idea guardando chi spara a chi e chi offre da bere a chi."
+}
+]
+},
+{
+"t": "Consigli",
+"b": [
+{
+"h": "Sceriffo"
+},
+{
+"l": "Hai due punti vita in più, ma non sprecarli: le Birre dei Vice arrivano solo se qualcuno le tira."
+},
+{
+"l": "Guarda chi, potendo scegliere, spara a te."
+},
+{
+"h": "Vice"
+},
+{
+"l": "Una Birra allo Sceriffo dice chi sei meglio di qualunque discorso."
+},
+{
+"h": "Fuorilegge"
+},
+{
+"l": "Chi siede lontano dallo Sceriffo cerchi la Gatling Gun: colpisce a ogni posto."
+},
+{
+"l": "Poche frecce nel mucchio e tante davanti allo Sceriffo? Tira ancora."
+},
+{
+"h": "Rinnegato"
+},
+{
+"l": "Cura lo Sceriffo all'inizio e tienilo in vita fino al duello finale."
+},
+{
+"h": "Per tutti"
+},
+{
+"l": "Con due Dinamiti fermarsi è spesso la scelta giusta."
+},
+{
+"l": "Conta le frecce rimaste nel mucchio prima di ritirare."
+},
+{
+"l": "Due Gatling e tante frecce davanti: vale la pena di rischiare la terza."
+}
+]
+}
+]

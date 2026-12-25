@@ -16,6 +16,7 @@ var io := -1                 # il mio posto, se gioco da questo schermo
 var posti := {}              # slot -> {uid, nome}
 var bot := 4
 var esp := []
+var gioco := "carte"        # "carte" oppure "dadi" (The Dice Game)
 var due := false
 var ritmo := 1
 var muto := false
@@ -49,12 +50,15 @@ func _ready() -> void:
 		due = bool(o.get("due", false))
 		ritmo = clampi(int(o.get("ritmo", 1)), 0, 2)
 		muto = bool(o.get("muto", false))
+		gioco = "dadi" if o.get("gioco", "") == "dadi" else "carte"
 		rete.zitto(muto)
 	var s = leggi(rete.carica("bang_partita"))
 	if s is Dictionary and s.has("sto"):
 		salvato = s
 	if par.has("esp"):
 		esp = Array(str(par["esp"]).split(",", false))
+	if par.has("gioco"):
+		gioco = "dadi" if str(par["gioco"]) == "dadi" else "carte"
 	if par.has("bot"):
 		bot = int(par["bot"])
 	rete.inizia()
@@ -141,7 +145,7 @@ func vai_tv() -> void:
 
 func vai_tutorial() -> void:
 	tv = false
-	tut = Tutorial.new(self)
+	tut = TutorialDadi.new(self) if gioco == "dadi" else Tutorial.new(self)
 	io = 0
 	motore = tut.prepara()
 	_aggancia()
@@ -157,7 +161,14 @@ func suono(n: String) -> void:
 	rete.suono(n)
 
 func _ricorda() -> void:
-	rete.salva("bang_opzioni", JSON.stringify({"esp": esp, "due": due, "ritmo": ritmo, "muto": muto}))
+	rete.salva("bang_opzioni", JSON.stringify({"esp": esp, "due": due, "ritmo": ritmo, "muto": muto, "gioco": gioco}))
+
+func cambia_gioco(g: String) -> void:
+	gioco = g
+	vista.cap = 0
+	vista.pagina = 0
+	_ricorda()
+	_pubblica_sala()
 
 func cambia_esp(e: String) -> void:
 	if e in esp:
@@ -210,6 +221,8 @@ func capotavola() -> int:
 # ------------------------------------------------------------------ partita
 func _aggancia() -> void:
 	motore.cambiato.connect(_cambiato)
+	gioco = "dadi" if motore is MotoreDadi else "carte"
+	vista.tavolo = vista.tav_dadi if gioco == "dadi" else vista.tav_carte
 
 func inizia() -> void:
 	var l := giocatori()
@@ -221,8 +234,8 @@ func inizia() -> void:
 	for i in l.size():
 		if l[i]["slot"] == -2:
 			io = i
-	motore = Motore.new()
-	motore.nuova(l, {"esp": esp.duplicate(), "due": due}, int(par.get("seme", 0)))
+	motore = MotoreDadi.new() if gioco == "dadi" else Motore.new()
+	motore.nuova(l, {"esp": esp.duplicate() if gioco == "carte" else [], "due": due}, int(par.get("seme", 0)))
 	_aggancia()
 	modo = "tavolo"
 	vista.tavolo.ult = -1
@@ -266,7 +279,7 @@ func riprendi() -> void:
 		_ricarica()
 
 func _ricarica() -> void:
-	var m := Motore.new()
+	var m: Motore = MotoreDadi.new() if salvato.get("par", {}).get("gioco", "") == "dadi" else Motore.new()
 	if not m.riprendi(salvato):
 		errore = ""
 		salvato = {}
@@ -277,7 +290,8 @@ func _ricarica() -> void:
 	tut = null
 	tv = bool(salvato.get("tv", false))
 	qui = bool(salvato.get("qui", false))
-	esp = Array(salvato["par"]["opz"]["esp"])
+	if not m is MotoreDadi:
+		esp = Array(salvato["par"]["opz"]["esp"])
 	bot = 0
 	io = -1
 	for i in m.S["n"]:
@@ -334,7 +348,7 @@ func _pubblica_sala() -> void:
 	var l := []
 	for g in giocatori():
 		l.append({"n": g["nome"], "s": g["slot"], "b": 1 if g["bot"] else 0})
-	rete.stato({"v": versione, "fase": "sala", "g": l, "capo": capotavola(), "esp": esp, "due": due, "ok": l.size() >= 3 and l.size() <= 8})
+	rete.stato({"v": versione, "fase": "sala", "g": l, "capo": capotavola(), "gioco": gioco, "esp": esp, "due": due, "ok": l.size() >= 3 and l.size() <= 8})
 
 # ------------------------------------------------------------------ dai telefoni
 func _posto_di(slot: int) -> int:
@@ -404,6 +418,9 @@ func _atto(slot: int, k: String, x: String) -> void:
 		"esp":
 			if modo == "sala" and x in Dati.ESPANSIONI:
 				cambia_esp(x)
+		"gioco":
+			if modo == "sala" and x in ["carte", "dadi"]:
+				cambia_gioco(x)
 		"bot":
 			if modo == "sala":
 				cambia_bot(1 if x == "+" else -1)

@@ -7,6 +7,7 @@ NT = int(sys.argv[3]) if len(sys.argv) > 3 else 3
 BOT = int(sys.argv[4]) if len(sys.argv) > 4 else 2
 ESP = sys.argv[5] if len(sys.argv) > 5 else ''
 SEC = int(sys.argv[6]) if len(sys.argv) > 6 else 240
+GIOCO = sys.argv[7] if len(sys.argv) > 7 else 'carte'
 os.makedirs(OUT, exist_ok=True); random.seed(4)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -18,7 +19,7 @@ with sync_playwright() as p:
     tv = ctx.new_page(); tv.set_default_timeout(180000)
     tv.on('console', lambda m: (err.append('TV ' + m.text) if m.type == 'error' else print('TV:', m.text) if 'stato' in m.text else None)); tv.on('pageerror', lambda e: err.append('TV! ' + str(e)))
     tv.goto('http://127.0.0.1:8765/index.html?rete=locale'); tv.wait_for_timeout(1500); tv.screenshot(path=OUT + '/avvio.png')
-    tv.goto(f'http://127.0.0.1:8765/index.html?rete=locale&auto=1&noschermo&veloce&vai=tv&bot={BOT}&esp={ESP}')
+    tv.goto(f'http://127.0.0.1:8765/index.html?rete=locale&auto=1&noschermo&veloce&vai=tv&bot={BOT}&esp={ESP}&gioco={GIOCO}')
     cod = ''
     for i in range(120):
         tv.wait_for_timeout(1000); cod = tv.evaluate("window.FR?.codice?.()||''")
@@ -43,7 +44,7 @@ with sync_playwright() as p:
                 r = t.evaluate('''() => { const v=document.querySelector('#velo'); const q=(s)=>document.querySelector(s);
                     const o={velo:v.innerHTML.length, visto:!!q('#velo [data-r]'), sc:document.querySelectorAll('#velo .scelta-carte [data-k]').length, conf:!!q('#conf:not([disabled])'), fine:!!q('.fine-g'), ch:!!q('#velo #ch'),
                       mira:document.querySelectorAll('.g.mira,.io-box.mira').length, ok:!!q('.com [data-a=conferma]:not([disabled])'), op:document.querySelectorAll('.com [data-a=op]').length, fai:document.querySelectorAll('.com [data-a=fai]').length,
-                      puo:document.querySelectorAll('.mano .c.puo:not(.su),.io-box img.puo:not(.scelta)').length, su:document.querySelectorAll('.mano .c.su,.io-box img.scelta').length, altre:!!q('[data-a=altre]'), dom:q('.dom h2')?.textContent||'',
+                      puo:document.querySelectorAll('.mano .c.puo:not(.su),.io-box img.puo:not(.scelta)').length, su:document.querySelectorAll('.mano .c.su,.io-box img.scelta').length, altre:!!q('[data-a=altre]'), dadi:document.querySelectorAll('.com [data-r]:not([disabled])').length, puod:document.querySelectorAll('.dado.puo').length, dom:q('.dom h2')?.textContent||'',
                       sfora: document.documentElement.scrollHeight>innerHeight+1 || [...document.querySelectorAll('#app>*')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>innerHeight+2||r.right>innerWidth+2}) }; return o; }''')
                 if r['sfora']: scatta(t, i, 'SFORA'); err.append(f'tel{i} esce dallo schermo') if foto.get(f'{i}_S') is None else None; foto[f'{i}_S'] = 1
                 if r['fine']: fine = True; scatta(t, i, 'fine'); continue
@@ -56,6 +57,9 @@ with sync_playwright() as p:
                     else: js('#velo [data-r]')
                 elif r['velo']: js('#velo #ch') if r['ch'] else None
                 elif r['mira']: scatta(t, i, 'bersaglio'); js('.g.mira,.io-box.mira', random.randrange(r['mira']))
+                elif r['dadi']:
+                    if r['puod'] > 1 and r['dadi'] == 2 and random.random() < .5: js('.dado.puo', random.randrange(r['puod']))
+                    else: scatta(t, i, 'dadi_' + r['dom'][:8].replace(' ', '_')); js('.com [data-r]:not([disabled])', random.randrange(r['dadi']))
                 elif r['ok']: scatta(t, i, 'conferma'); js('.com [data-a=conferma]')
                 elif r['op']: js('.com [data-a=op]')
                 elif r['su'] and r['fai']: js('.com [data-a=fai]')

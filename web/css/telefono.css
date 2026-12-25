@@ -148,3 +148,33 @@ input { font-family: 'Rye', serif; font-size: 27px; width: 100%; padding: 10px; 
   .molti { gap: 3px; } .molti .g { height: 41px; padding: 2px; gap: 5px; } .molti .g .f { width: 33px; height: 33px; } .molti .g .d { gap: 0; } .molti .g .m img { height: 12px; } .molti .g .cg img { height: 13px; } .molti ~ .scena { min-height: 42px; } .campo { height: 36px; }
   .ingresso { gap: 8px; } .ingresso .perg { padding: 12px; gap: 8px; font-size: 16px; } .esp button { padding: 5px 4px; font-size: 13px; } button.grande { padding: 11px; font-size: 20px; } .lista div { padding: 4px 8px; } .fila button { padding: 6px; }
 }
+
+/* il Gioco di dadi */
+.due-giochi button { font-size: 16px; }
+.schede { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; flex: 0 1 auto; } .schede > img { border-radius: 12px; min-height: 0; } .schede > img[src*="q_"] { height: 32vh; } .schede > img[src*="x_"] { width: min(88vw, 46vh); }
+.schede.scelta-carte { display: flex; } .schede.scelta-carte img { width: min(84vw, 40vh); border-radius: 12px; }
+.g.dd .riga { font-size: 15px; gap: 4px; } .g.dd .riga i { font-style: normal; font-size: 12px; opacity: .7; } .g.dd .v1 { width: 17px; height: 17px; } .g.dd .r { height: 34px; }
+.fr { display: flex; min-width: 0; } .fr img { width: 17px; height: 17px; margin-right: -3px; } .io-box .fr img { width: 24px; height: 24px !important; margin-right: -4px; }
+.g.bere.mira, .io-box.bere.mira { border-color: #8fd05a; background: #2f5a1c; animation: beve .9s infinite alternate; } .io-box.mira { border-color: #ff5a40; }
+@keyframes beve { from { box-shadow: 0 0 0 1px rgba(140, 210, 90, .5); } to { box-shadow: 0 0 0 5px rgba(140, 210, 90, .75); } }
+.mucchio { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 3px; height: 28px; } .mucchio img { width: 25px; height: 25px; } .mucchio .no { filter: brightness(0); opacity: .35; } .mucchio b { margin-left: 10px; font-size: 15px; white-space: nowrap; } .mucchio.poche b { color: #ff9a78; }
+.piatto { flex: 1 1 0; min-height: 64px; display: flex; align-items: center; justify-content: center; background: rgba(18, 34, 20, .6); border: 2px solid rgba(190, 140, 64, .55); border-radius: 14px; overflow: hidden; }
+.dadi { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; } .due-file .dadi { width: calc(var(--l) * 3 + 18px); }
+.dado { position: relative; width: var(--l); height: calc(var(--l) + 18px); } .dado > img:first-child { width: var(--l); height: var(--l); border-radius: 20%; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)); transition: transform .12s; }
+.dado span { position: absolute; left: -6px; right: -6px; bottom: 0; text-align: center; font-family: 'Rye'; font-size: 12px; line-height: 16px; opacity: .8; white-space: nowrap; }
+.dado.tengo > img:first-child, .dado.ora > img:first-child { box-shadow: 0 0 0 4px var(--oro); } .dado.tengo span { color: var(--oro); opacity: 1; } .dado.tenuto > img:first-child { box-shadow: 0 0 0 3px rgba(230, 176, 74, .7); }
+.dado.fermo > img:first-child { filter: brightness(.7); } .dado.fermo span { color: #ff8a70; font-size: 11px; } .dado.spento > img:first-child { opacity: .35; }
+.dado .bers { position: absolute; right: -3px; bottom: 14px; width: 42%; border-radius: 6px; border: 2.5px solid var(--rosso); }
+.dado.gira > img:first-child { animation: gira .75s calc(var(--i) * 60ms) both cubic-bezier(.2, .7, .3, 1); } @keyframes gira { from { transform: translate(calc((2 - var(--i)) * 40px), 160%) rotate(-560deg) scale(.6); } 70% { transform: translateY(-8%) rotate(14deg); } to { transform: none; } }
+.dom.scuro { background: rgba(20, 9, 4, .75); border: 2px solid #7a5028; border-radius: 8px; } .dom.scuro p { opacity: .7; font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.io-box .ab { flex: 1 1 0; min-width: 0; font-size: 12.5px; line-height: 1.15; opacity: .85; } .io-box .vita { flex-wrap: wrap; max-width: 132px; } .io-box .vita img { margin: 0; }
+.pagine .cc.x_ { flex-wrap: wrap; } .pagine .cc.x_ img { width: 31%; } .pagine .cc.y_ img { width: 14.5%; }
+.molti .g.dd { height: 56px; } .molti .g.dd .d { gap: 1px; } .molti .g.dd .fr img { width: 14px; height: 14px; }
+@media (min-width: 760px) { .g.dd .riga { font-size: 19px; } .g.dd .riga i { font-size: 15px; } .g.dd .v1 { width: 22px; height: 22px; } .fr img { width: 24px; height: 24px; } .molti .g.dd { height: 84px; } .molti .g.dd .fr img { width: 22px; height: 22px; } .g.dd .r { height: 46px; }
+  .mucchio { height: 38px; } .mucchio img { width: 34px; height: 34px; } .mucchio b { font-size: 20px; } .io-box .ab { font-size: 17px; } .dado span { font-size: 15px; } .io-box .vita { max-width: none; } .io-box .fr img { width: 30px; height: 30px !important; } .schede { flex-direction: row; } .dom.scuro p { font-size: 17px; } }
+@media (max-height: 740px) and (max-width: 759px) { .g.dd { height: 50px; } .molti .g.dd { height: 45px; } .g.dd .riga { font-size: 13px; } .g.dd .v1 { width: 14px; height: 14px; } .fr img { width: 14px; height: 14px; } .molti .g.dd .fr img { width: 11px; height: 11px; } .mucchio { height: 20px; } .mucchio img { width: 18px; height: 18px; } .mucchio b { font-size: 13px; } .io-box .fr img { width: 17px; height: 17px !important; } .io-box .ab { font-size: 11px; } .dom.scuro p { font-size: 12px; -webkit-line-clamp: 1; } }
+.g.conr.dd .d { padding-right: 27px; } .g.dd .a1 { width: 20px !important; height: 20px !important; margin-left: 5px; } .g.dd .d { gap: 3px !important; }
+.io-box .vita img { height: 17px !important; width: 17px !important; }
+@media (min-width: 760px) { .g.conr.dd .d { padding-right: 38px; } .g.dd .a1 { width: 28px !important; height: 28px !important; } .io-box .vita img { height: 24px !important; width: 24px !important; } }
+@media (max-height: 740px) and (max-width: 759px) { .io-box .vita img { height: 13px !important; width: 13px !important; } .g.conr.dd .d { padding-right: 24px; } .g.dd .a1 { width: 17px !important; height: 17px !important; } }
+@media (max-width: 759px) { .dist.stretto { display: none; } }

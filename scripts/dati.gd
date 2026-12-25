@@ -3,6 +3,7 @@ extends RefCounted
 ## Le carte del gioco (dati/carte.json, scritto da tools/scrivi_dati.py) e le tabelle fisse.
 
 static var J := {}
+static var D := {}           # il Gioco di dadi (dati/dadi.json)
 static var MAZZO := []      # [tipo, valore, seme, espansione]: l'indice e' il numero della carta (immagine c000...)
 
 const RUOLI := {
@@ -25,6 +26,7 @@ static func prepara() -> void:
 		return
 	J = JSON.parse_string(FileAccess.get_file_as_string("res://dati/carte.json"))
 	MAZZO = J["mazzo"]
+	D = JSON.parse_string(FileAccess.get_file_as_string("res://dati/dadi.json"))
 
 static func tipo(c: int) -> String:
 	return MAZZO[c][0]

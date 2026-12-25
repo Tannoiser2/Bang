@@ -43,6 +43,9 @@ func vai() -> void:
 	await process_frame
 	await process_frame
 	var cosa := (OS.get_environment("COSA") if OS.has_environment("COSA") else "menu,sala,solo,tv,carte,regole").split(",")
+	var dd: bool = OS.get_environment("GIOCO") == "dadi"
+	if dd:
+		m.gioco = "dadi"
 	if "menu" in cosa:
 		await scatto("menu")
 	if "sala" in cosa:
@@ -60,7 +63,7 @@ func vai() -> void:
 	if "carte" in cosa:
 		m.vai("carte")
 		await scatto("carte")
-		m.vista.ingrandisci("p_bart")
+		m.vista.ingrandisci("x_bart" if dd else "p_bart")
 		await scatto("zoom")
 		m.vista.zoom_img = ""
 		m.modo = "menu"
@@ -70,10 +73,47 @@ func vai() -> void:
 			m.vista.cap = i
 			m.vista.pagina = 0
 			await scatto("regole_%02d" % i)
-			for k in range(1, m.vista._imp[i].size()):
+			for k in range(1, m.vista._imp[m.gioco + str(i)].size()):
 				m.vista.pagina = k
 				await scatto("regole_%02d_%d" % [i, k])
 		m.modo = "menu"
+	if "dadi" in cosa:
+		m.gioco = "dadi"
+		m.bot = int(OS.get_environment("BOT")) if OS.has_environment("BOT") else 4
+		m.qui = OS.get_environment("TV") != "1"
+		m.tv = not m.qui
+		m.par = {"seme": 77}
+		m.rete.codice = "BANG"
+		seed(int(OS.get_environment("SEME")) if OS.has_environment("SEME") else 3)
+		if m.qui:
+			m.tv = false
+		m.inizia()
+		await aspetta(.3)
+		await scatto("dadi_ruolo")
+		var S = m.motore.S
+		if m.io >= 0:
+			for tipo in ["lancia", "dadi", "mira", "birra", "slab", "bart", "kit"]:
+				await gioca_fino(func(): return S["dom"][m.io] != null and S["dom"][m.io]["tipo"] == tipo, 900)
+				if S["vince"] != "": break
+				if S["dom"][m.io] == null or S["dom"][m.io]["tipo"] != tipo: continue
+				await aspetta(1.0)
+				if tipo == "dadi":
+					m.vista.tavolo.scelte = [S["dom"][m.io]["opz"][0]["k"]]
+				await scatto("dadi_" + tipo)
+				m.motore.risposta(m.io, int(S["dom"][m.io]["id"]), m.motore.ia.scegli(m.io))
+		else:
+			for x in [["turno", .6], ["lancio", .45], ["freccia", .3], ["sparo", .33], ["danni", .3], ["cura", .4], ["indiani", 1.3], ["gatling", .5], ["esplode", .45], ["morte", 1.4]]:
+				await gioca_fino(func(): return m.motore.in_pausa and S["scena"]["k"] == x[0] and S["giro"] > 1, 1500)
+				if S["vince"] != "": break
+				m.vista.tavolo.passa(0)
+				m.t_scena = -99
+				await aspetta(x[1])
+				await scatto("dadi_" + x[0])
+				m.motore.prosegui()
+		await gioca_fino(func(): return false)
+		m._cambiato()
+		await aspetta(1.2)
+		await scatto("dadi_fine")
 	if "solo" in cosa:
 		seed(int(OS.get_environment("SEME")) if OS.has_environment("SEME") else 3)
 		m.esp = Array(OS.get_environment("ESP").split(",", false)) if OS.has_environment("ESP") else []
@@ -118,7 +158,9 @@ func vai() -> void:
 				else:
 					var i0: int = t.i
 					var d = m.motore.S["dom"][0]
-					for k in ps["ok"]:
+					if dd and t.i == i0 and d["opz"].any(func(o): return o["k"] == ps["ok"][0].split(",")[0]):
+						m.rispondi_qui(Array(ps["ok"][0].split(",")))
+					for k in ps["ok"] if not dd else []:
 						if t.i == i0 and d["opz"].any(func(o): return o["k"] == k.split(">")[0]):
 							m.rispondi_qui([k])
 					if t.i == i0:

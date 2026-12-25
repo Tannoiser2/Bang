@@ -34,6 +34,17 @@ Si gioca qui: https://tannoiser2.github.io/Bang/
 Scelte fatte dove il regolamento non è esplicito: le cariche per Al Preacher e Mexicali Kid si possono pagare anche dalle carte;
 quelle della Bomba non si spendono; per Black Jack leggendario le figure valgono 10 e l'Asso 11.
 
+## Il Gioco di dadi
+
+Dal menu (o dal telefono del capotavola) si sceglie tra «Gioco di carte» e «Gioco di dadi»: BANG! The Dice Game di Michael Palm
+e Lukas Zach, gioco base completo, 16 personaggi, da 3 a 8 giocatori, con tutorial in 24 passi e regolamento propri.
+Le espansioni Old Saloon e Undead or Alive non ci sono: il modulo di Tabletop Simulator contiene solo la scatola base.
+I casi meno chiari e le scelte fatte sono nel capitolo «Precisazioni» del regolamento.
+
+- `scripts/motore_dadi.gd` (regole, estende `motore.gd`), `ia_dadi.gd`, `tavolo_dadi.gd`, `tutorial_dadi.gd`.
+- `tools/scrivi_dadi.py` scrive `dati/dadi.json` e `dati/regolamento_dadi.json`; `tools/prepara_dadi.py` prepara la grafica originale.
+- Prove: `tests/regole_dadi.gd`, `tests/sim_dadi.gd`, `GIOCO=dadi` per `tests/foto.gd`, ultimo argomento `dadi` per `tests/browser.py`.
+
 ## Com'è fatto
 
 - `scripts/motore.gd`: le regole. Quando serve una decisione si aspetta la risposta (`await chiedi`); fra una decisione e l'altra le

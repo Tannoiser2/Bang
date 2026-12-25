@@ -23,6 +23,22 @@ var rett := {}              # dove sono finite le carte della mano e i pulsanti 
 func _init(vista: Vista) -> void:
 	v = vista
 
+## immagini e nomi che cambiano nel Gioco di dadi
+func img_ruolo(p: int) -> String:
+	return "r_" + M.ruolo_visto(p)
+
+func img_sceriffo() -> String:
+	return "r_sceriffo"
+
+func img_viso(p: int) -> String:
+	return "f_" + ("l_" if M.G(p)["leg"] else "") + M.G(p)["pers"]
+
+func nome_pers(p: int) -> String:
+	return Dati.pers(M.G(p)["pers"])["n"]
+
+func zona_mazzo() -> Rect2:
+	return Rect2(posto_mazzo() - Vector2(66, 92), Vector2(120, 176))
+
 func vivo() -> bool:
 	return v.tempo - v._ultimo > .03
 
@@ -911,13 +927,13 @@ func _fine() -> void:
 	var k: float = clamp(t * 2.5, .5, 1)
 	v.draw_rect(Rect2(Vector2.ZERO, v.size), Color(.05, .02, .01, .82 * k))
 	var S: Dictionary = M.S
-	v.logo(W / 2 - 560, 40, 150)
+	v.logo(W / 2 - 640, 34, 160)
 	v.riga(S["titolo_fine"], W / 2 - 400, 90, 960, 74, v.ORO, v.ft, 1, true)
 	v.riga(S["motivo"], W / 2 - 400, 156, 960, 30, v.CREMA, v.fn, 1)
 	var n: int = S["n"]
 	var gap := 18.0
 	var cw: float = min(250.0, (W - 60) / n - gap)
-	var ch := cw * 653 / 420
+	var ch := cw * v.T(img_ruolo(0)).get_height() / v.T(img_ruolo(0)).get_width()
 	var x := W / 2 - (n * (cw + gap) - gap) / 2
 	var y: float = 240.0 + max(0.0, (H - 1080) / 3)
 	for i in n:
@@ -927,12 +943,12 @@ func _fine() -> void:
 		var vv: bool = p in S["vincono"]
 		if vv:
 			v.scatola(r.grow(10), v.ORO, v.ORO, 0, 18, 24)
-		v.carta(r, "r_" + M.ruolo_visto(p), Color.WHITE if vv else Color(.62, .58, .55))
-		v.draw_texture_rect(v.T("f_" + ("l_" if g["leg"] else "") + g["pers"]), Rect2(r.position.x + cw / 2 - 48, r.end.y - 40, 96, 96), false)
+		v.carta(r, img_ruolo(p), Color.WHITE if vv else Color(.62, .58, .55))
+		v.draw_texture_rect(v.T(img_viso(p)), Rect2(r.position.x + cw / 2 - 48, r.end.y - 40, 96, 96), false)
 		v.riga(g["nome"], r.position.x - 6, r.end.y + 78, cw + 12, 31, v.ORO if vv else v.CREMA, v.ft, 1)
-		v.riga(Dati.pers(g["pers"])["n"], r.position.x - 6, r.end.y + 108, cw + 12, 21, Color(v.CREMA, .8), v.fb, 1)
+		v.riga(nome_pers(p), r.position.x - 6, r.end.y + 108, cw + 12, 21, Color(v.CREMA, .8), v.fb, 1)
 		var st: Dictionary = S["stat"][p]
 		v.riga("Danni %d, eliminati %d" % [st["danni"], st["uccisi"]], r.position.x - 6, r.end.y + 136, cw + 12, 20, Color(v.CREMA, .7), v.fn, 1)
 	v.bottone(Rect2(W / 2 - 620, H - 130, 390, 90), "RIVINCITA", "riv", v.main.rivincita, "rosso", true, 40)
-	v.bottone(Rect2(W / 2 - 195, H - 130, 390, 90), "CAMBIA CARTE", "cam", v.main.torna_sala, "", true, 34)
+	v.bottone(Rect2(W / 2 - 195, H - 130, 390, 90), "ALLA SALA", "cam", v.main.torna_sala, "", true, 34)
 	v.bottone(Rect2(W / 2 + 230, H - 130, 390, 90), "MENU", "men", v.main.vai_menu, "", true, 40)

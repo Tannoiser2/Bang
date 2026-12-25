@@ -1,11 +1,13 @@
 {
   "titolo": "BANG!",
   "sottotitolo": "sparatoria con ruoli segreti",
-  "descrizione": "Il party game western di Emiliano Sciarra: lo Sceriffo contro Fuorilegge e Rinnegato, con i Vice che lo proteggono in segreto. La TV fa da tavolo e ognuno gioca dal telefono con il QR code; si può giocare anche da soli contro il computer o con amici lontani. Carte originali tradotte in italiano, con Dodge City, Mezzogiorno di fuoco, Per un pugno di carte, Wild West Show, Gold Rush, La valle delle ombre, Armed & Dangerous, La grande rapina al treno e Leggende. Tutorial guidato.",
+  "descrizione": "Il party game western di Emiliano Sciarra: lo Sceriffo contro Fuorilegge e Rinnegato, con i Vice che lo proteggono in segreto. La TV fa da tavolo e ognuno gioca dal telefono con il QR code; si può giocare anche da soli contro il computer o con amici lontani. Carte originali tradotte in italiano, con Dodge City, Mezzogiorno di fuoco, Per un pugno di carte, Wild West Show, Gold Rush, La valle delle ombre, Armed & Dangerous, La grande rapina al treno e Leggende. Nella stessa scatola c'è anche il Gioco di dadi (The Dice Game): cinque dadi, frecce, Indiani e Gatling Gun. Tutorial guidato per entrambi.",
   "online": true,
   "smartphone": true,
   "sezione": "conversione",
   "ordine": 199,
-  "generi": ["Party"],
+  "generi": [
+    "Party"
+  ],
   "bgg": 3955
 }
