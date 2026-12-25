@@ -354,8 +354,9 @@ function fine() {
 }
 
 // ------------------------------------------------------------------ il Gioco di dadi: i dadi sono i comandi
+let lancioDa = 0;           // quando e' cominciato il lancio in corso: i dadi rotolano una volta sola
 function suoniDadi() {
-  const s = S.scena; if (!s || s.id === ultimaScena) return; ultimaScena = s.id;
+  const s = S.scena; if (!s || s.id === ultimaScena) return; ultimaScena = s.id; if (s.k === 'lancio') lancioDa = Date.now();
   if (s.k === 'lancio' && s.p === io) suona('dadi'); if (s.k === 'sparo' && s.p === io) suona('sparo'); if (s.k === 'indiani') suona('indiani'); if (s.k === 'gatling' && s.p === io) suona('raffica');
   if (s.k === 'danni' && s.l.some((x) => x[0] === io)) { suona('danno'); try { navigator.vibrate?.(250); } catch (e) { /* ok */ } }
 }
@@ -367,7 +368,7 @@ function giocatoreDadi(p, mira, bere) {
     <div class="riga">${g.w ? `<img class="v1" src="${im('t_vita')}" alt=""><b>${g.v}</b><i>/${g.m}</i>${g.fr ? `<img class="v1 a1" src="${im('t_freccia')}" alt=""><b>${g.fr}</b>` : ''}${dist ? `<span class="dist ${g.r && g.fr ? "stretto" : ""}">${dist === 1 ? "1 posto" : dist + " posti"}</span>` : ''}` : 'ELIMINATO'}</div></div>${g.r ? `<img class="r" src="${imRuolo(g.r)}" alt="">` : ''}</div>`;
 }
 function dadiHtml(d) {
-  const fermi = !S.dadi.length; const s = S.scena || {}; const gira = s.k === 'lancio' && !d;
+  const fermi = !S.dadi.length; const s = S.scena || {}; const gira = s.k === 'lancio' && !d && Date.now() - lancioDa < 700;
   return [0, 1, 2, 3, 4].map((i) => {
     const f = fermi ? 'vuoto' : S.dadi[i]; const k = 'd' + i; let c = ''; let t = '';
     if (d?.tipo === 'dadi') { const puo = d.opz.some((o) => o.k === k); const su1 = scelte.includes(k); c = puo ? (su1 ? 'tengo' : 'puo') : 'fermo'; t = puo ? (su1 ? 'TENGO' : 'RITIRO') : 'BLOCCATA'; }
